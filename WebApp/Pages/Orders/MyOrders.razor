@@ -5,7 +5,7 @@
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0" style="color: #003d61;"><i class="bi bi-receipt me-2"></i>@L["My Orders"]</h3>
+        <h3 class="mb-0 page-title-sm" style="color: #003d61;"><i class="bi bi-receipt me-2"></i>@L["My Orders"]</h3>
     </div>
 
     @if (IsLoading)
@@ -72,7 +72,7 @@
                 <div class="row mt-3">
                     <div class="col-12">
                         @* <div class="d-flex justify-content-between align-items-center"> *@
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch" id="includeDeleted" @bind="IncludeDeleted"/>
                                 <label class="form-check-label" for="includeDeleted">
@@ -101,7 +101,7 @@
 
             <div class="card">
                 <div class="card-header bg-white">
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="fw-semibold">
                             <i class="bi bi-list-check me-2"></i>@L["Order Items ({0})", Orders.Count]
                         </span>
@@ -112,8 +112,8 @@
                     @foreach (UserOrderItemDto item in Orders)
                     {
                         <li class="list-group-item">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div class="ms-2 me-auto">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-2">
+                                <div class="ms-sm-2 me-sm-auto">
                                     <div class="fw-bold mb-1">
                                         @item.MealName
                                         @if (item.IsDeleted)
@@ -146,15 +146,13 @@
                                             }
                                         }
                                     </div>
-                                    <small class="text-muted">
-                                        <i class="bi bi-shop-window me-1"></i>@item.SupplierName
-                                        <span class="mx-2">•</span>
-                                        <i class="bi bi-calendar-event me-1"></i>@FormatBulgarianDate(item.MenuDate)
-                                        <span class="mx-2">•</span>
-                                        <i class="bi bi-clock me-1"></i>@FormatBulgarianDate(item.OrderedAt)
+                                    <small class="text-muted d-flex flex-wrap column-gap-3">
+                                        <span><i class="bi bi-shop-window me-1"></i>@item.SupplierName</span>
+                                        <span><i class="bi bi-calendar-event me-1"></i>@FormatBulgarianDate(item.MenuDate)</span>
+                                        <span><i class="bi bi-clock me-1"></i>@FormatBulgarianDate(item.OrderedAt)</span>
                                     </small>
                                 </div>
-                                <div class="text-end">
+                                <div class="text-sm-end text-nowrap-price">
                                     <div class="mb-1">
                                         <small class="text-muted">@L["Price:"]</small>
                                         <span class="ms-1">@item.Price.ToString("C", System.Globalization.CultureInfo.CurrentCulture)</span>

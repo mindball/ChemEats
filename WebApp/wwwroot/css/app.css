@@ -140,3 +140,99 @@ code {
         background-color: #fff;
     }
 }
+
+/* ---------- Mobile-friendly layouts (phones) ---------- */
+.text-nowrap-price {
+    white-space: nowrap;
+}
+
+.mobile-order-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    background: #fff;
+    border-top: 1px solid #dee2e6;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+    padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767.98px) {
+    .has-mobile-order-bar {
+        padding-bottom: 5.5rem;
+    }
+
+    /* Meal table → stacked rows: [checkbox | name] / [checkbox | price  qty] */
+    .meal-table thead {
+        display: none;
+    }
+
+    .meal-table tbody tr {
+        display: grid;
+        grid-template-columns: 2rem 1fr auto;
+        grid-template-areas:
+            "chk name name"
+            "chk price qty";
+        align-items: center;
+        column-gap: 0.5rem;
+        row-gap: 0.35rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .meal-table tbody td {
+        border: 0;
+        padding: 0;
+    }
+
+    .meal-table td.meal-chk { grid-area: chk; align-self: start; padding-top: 0.15rem; }
+    .meal-table td.meal-name { grid-area: name; }
+    .meal-table td.meal-price { grid-area: price; text-align: start !important; font-weight: 600; }
+    .meal-table td.meal-qty { grid-area: qty; width: 9rem; }
+
+    .meal-table .form-check-input {
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+
+    .meal-table .input-group .btn {
+        min-width: 2.75rem;
+        min-height: 2.5rem;
+    }
+
+    /* Generic table → stacked cards */
+    .stack-table-sm thead {
+        display: none;
+    }
+
+    .stack-table-sm tbody tr {
+        display: block;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .stack-table-sm tbody td {
+        display: block;
+        border: 0;
+        padding: 0.15rem 0 !important;
+        text-align: start !important;
+    }
+
+    .stack-table-sm tbody td .d-flex.flex-column {
+        align-items: flex-start !important;
+    }
+
+    .stack-table-sm .btn-group {
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .stack-table-sm .btn-group > .btn {
+        border-radius: 0.25rem !important;
+    }
+
+    .page-title-sm {
+        font-size: 1.35rem;
+    }
+}

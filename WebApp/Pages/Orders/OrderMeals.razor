@@ -5,9 +5,9 @@
 @inherits OrderMealsBase
 @implements IDisposable
 
-<div class="container-fluid">
+<div class="container-fluid has-mobile-order-bar">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0" style="color: #003d61;"><i class="bi bi-cart-fill me-2"></i>@L["Place Order"]</h3>
+        <h3 class="mb-0 page-title-sm" style="color: #003d61;"><i class="bi bi-cart-fill me-2"></i>@L["Place Order"]</h3>
     </div>
 
     @if (IsLoading)
@@ -59,7 +59,7 @@
                             }
                         </select>
                     </div>
-                    <div class="col-md-4 d-flex align-items-end">
+                    <div class="col-md-4 d-none d-md-flex align-items-end">
                         <div class="card w-100 bg-light">
                             <div class="card-body p-2 text-center">
                                 <div class="fw-bold text-primary fs-4">@SelectedItemsCount</div>
@@ -80,7 +80,7 @@
                     TimeSpan timeRemaining = menu.ActiveUntil - DateTime.Now;
 
                     <div class="card mb-3 shadow-sm @(isExpired ? "border-warning" : "")">
-                        <div class="card-header @(isExpired ? "bg-warning bg-opacity-25" : "") d-flex justify-content-between align-items-center">
+                        <div class="card-header @(isExpired ? "bg-warning bg-opacity-25" : "") d-flex flex-wrap justify-content-between align-items-start gap-2">
                             <div>
                                 <i class="bi bi-shop-window me-2"></i>
                                 <strong>@menu.SupplierName</strong>
@@ -88,7 +88,7 @@
                                     <i class="bi bi-calendar-event me-1"></i>@L["Menu: {0}", FormatBulgarianDate(menu.Date)]
                                 </div>
                             </div>
-                            <div class="text-end">
+                            <div class="text-sm-end">
                                 <span class="badge bg-primary rounded-pill mb-1">@L["{0} meal(s)", menu.Meals.Count]</span>
                                 @if (!menu.IsDeleted)
                                 {
@@ -137,7 +137,7 @@
                             else
                             {
                                 <div class="table-responsive">
-                                    <table class="table table-sm mb-0 align-middle">
+                                    <table class="table table-sm mb-0 align-middle meal-table">
                                         <thead class="table-light">
                                             <tr>
                                                 <th style="width:36px"></th>
@@ -153,16 +153,16 @@
                                                 bool canOrder = isActive;
 
                                                 <tr class="@(!canOrder ? "table-secondary" : "")">
-                                                    <td>
+                                                    <td class="meal-chk">
                                                         <input type="checkbox"
                                                                class="form-check-input"
                                                                disabled="@(!canOrder)"
                                                                @onchange='e => ToggleSelection(key, e.Value is bool and true)'
                                                                checked="@IsSelected(key)" />
                                                     </td>
-                                                    <td class="fw-semibold @(!canOrder ? "text-muted" : "")">@meal.Name</td>
-                                                    <td class="text-end @(!canOrder ? "text-muted" : "")">@meal.Price.ToString("C", CultureInfo.CurrentCulture)</td>
-                                                    <td>
+                                                    <td class="meal-name fw-semibold @(!canOrder ? "text-muted" : "")">@meal.Name</td>
+                                                    <td class="meal-price text-end text-nowrap-price @(!canOrder ? "text-muted" : "")">@meal.Price.ToString("C", CultureInfo.CurrentCulture)</td>
+                                                    <td class="meal-qty">
                                                         <div class="input-group input-group-sm">
                                                             <button class="btn btn-outline-secondary" type="button"
                                                                     disabled="@(!canOrder || GetQuantity(key) <= 0)"
@@ -198,8 +198,8 @@
             </div>
 
             <div class="col-lg-4">
-                <div class="card mb-3 sticky-top" style="top:1rem;">
-                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <div class="card mb-3 sticky-lg-top" style="top:1rem;">
+                    <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-1">
                         <strong><i class="bi bi-list-check me-2"></i>@L["Order summary"]</strong>
                         <span class="text-muted small">@L["Portion applied once per day"]</span>
                     </div>
@@ -329,6 +329,22 @@
                 </div>
             </div>
         </div>
+
+        @if (SelectedItemsCount > 0)
+        {
+            decimal barTotal = ComputePerDateTotals(BuildSummaryFromSelection()).Sum(x => x.Total);
+            <div class="mobile-order-bar d-md-none">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="flex-grow-1">
+                        <div class="small text-muted">@L["Selected items"]: <strong>@SelectedItemsCount</strong></div>
+                        <div class="fw-bold text-primary fs-5 text-nowrap-price">@barTotal.ToString("C", CultureInfo.CurrentCulture)</div>
+                    </div>
+                    <button class="btn btn-primary btn-lg" @onclick="PlaceOrdersAsync" disabled="@(!CanPlaceOrder)">
+                        <i class="bi bi-send-fill me-2"></i>@L["Place Order"]
+                    </button>
+                </div>
+            </div>
+        }
     }
 </div>
 
