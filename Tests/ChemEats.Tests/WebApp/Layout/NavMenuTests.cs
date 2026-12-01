@@ -1,3 +1,4 @@
+﻿using Microsoft.Extensions.DependencyInjection;
 using WebApp.Resources;
 using ChemEats.Tests.TestInfrastructure;
 using Bunit;
@@ -30,6 +31,35 @@ public class NavMenuTests : LocalizedTestContext
 
         navContainer = component.Find("div.nav-scrollable");
         Assert.Contains("collapse", navContainer.ClassName, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NavMenu_WhenNavigatingWhileExpanded_ShouldCollapseMenu()
+    {
+        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        authorizationContext.SetAuthorized("basic-user");
+
+        IRenderedComponent<NavMenu> component = RenderComponent<NavMenu>();
+        component.Find("button.navbar-toggler").Click();
+        Assert.DoesNotContain("collapse", component.Find("div.nav-scrollable").ClassName, StringComparison.Ordinal);
+
+        Services.GetRequiredService<FakeNavigationManager>().NavigateTo("/orders/my");
+
+        component.WaitForAssertion(() =>
+            Assert.Contains("collapse", component.Find("div.nav-scrollable").ClassName, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void NavMenu_WhenNavigatingWhileCollapsed_ShouldStayCollapsed()
+    {
+        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        authorizationContext.SetAuthorized("basic-user");
+
+        IRenderedComponent<NavMenu> component = RenderComponent<NavMenu>();
+
+        Services.GetRequiredService<FakeNavigationManager>().NavigateTo("/orders/my");
+
+        Assert.Contains("collapse", component.Find("div.nav-scrollable").ClassName, StringComparison.Ordinal);
     }
 
     [Fact]

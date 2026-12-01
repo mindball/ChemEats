@@ -43,6 +43,8 @@ public class OrderMealsBase : LocalizedComponentBase
 
     protected List<UserOrderItemDto> MyOrders { get; private set; } = [];
 
+    protected IReadOnlyList<PerDateTotal>? PlacedOrderConfirmation { get; private set; }
+
     protected override async Task OnInitializedAsync()
     {
         IsLoading = true;
@@ -150,6 +152,7 @@ public class OrderMealsBase : LocalizedComponentBase
             if (response is not null && response.Created > 0)
             {
                 SuccessMessage = L["Order placed successfully ({0} items).", response.Created];
+                CapturePlacedOrderConfirmation();
                 Selected.Clear();
                 await LoadMyOrdersAsync();
             }
@@ -202,6 +205,16 @@ public class OrderMealsBase : LocalizedComponentBase
     }
 
     // Summary helpers
+
+    protected void CapturePlacedOrderConfirmation()
+    {
+        PlacedOrderConfirmation = ComputePerDateTotals(BuildSummaryFromSelection());
+    }
+
+    protected void ClosePlacedOrderConfirmation()
+    {
+        PlacedOrderConfirmation = null;
+    }
 
     protected record SummaryItem(string Name, string SupplierName, DateTime MenuDate, int Quantity, decimal Price);
 

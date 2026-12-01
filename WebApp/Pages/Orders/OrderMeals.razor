@@ -330,6 +330,50 @@
             </div>
         </div>
 
+        @if (PlacedOrderConfirmation is { Count: > 0 } placed)
+        {
+            <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(0, 0, 0, 0.5);">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title"><i class="bi bi-check-circle-fill me-2"></i>@L["Order placed!"]</h5>
+                            <button type="button" class="btn-close btn-close-white" aria-label="@L["Close"]" @onclick="ClosePlacedOrderConfirmation"></button>
+                        </div>
+                        <div class="modal-body">
+                            @foreach (PerDateTotal day in placed)
+                            {
+                                <div class="fw-bold mb-1"><i class="bi bi-calendar3 me-1"></i>@FormatBulgarianDate(day.Date)</div>
+                                <ul class="list-group mb-3">
+                                    @foreach (SummaryItem item in day.Items)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <div class="fw-semibold">@item.Name</div>
+                                                <small class="text-muted">@item.SupplierName</small>
+                                            </div>
+                                            <div class="text-end text-nowrap-price">
+                                                <div class="small">@item.Quantity × @item.Price.ToString("C", CultureInfo.CurrentCulture)</div>
+                                                <div class="fw-bold">@((item.Price * item.Quantity).ToString("C", CultureInfo.CurrentCulture))</div>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                                <span class="fw-bold fs-5">@L["Total"]</span>
+                                <span class="fw-bold fs-5 text-primary text-nowrap-price">@placed.Sum(x => x.Total).ToString("C", CultureInfo.CurrentCulture)</span>
+                            </div>
+                            <small class="text-muted">@L["Company portion will be applied at payment."]</small>
+                        </div>
+                        <div class="modal-footer">
+                            <a class="btn btn-outline-primary" href="orders/my"><i class="bi bi-receipt me-1"></i>@L["My Orders"]</a>
+                            <button type="button" class="btn btn-primary" @onclick="ClosePlacedOrderConfirmation">@L["OK"]</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
         @if (SelectedItemsCount > 0)
         {
             decimal barTotal = ComputePerDateTotals(BuildSummaryFromSelection()).Sum(x => x.Total);
