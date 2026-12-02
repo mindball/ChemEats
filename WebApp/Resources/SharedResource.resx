@@ -1383,4 +1383,7 @@
   <data name="Order placed!" xml:space="preserve">
     <value>Order placed!</value>
   </data>
+  <data name="Orders by Employee" xml:space="preserve">
+    <value>Orders by Employee</value>
+  </data>
 </root>

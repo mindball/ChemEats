@@ -110,6 +110,12 @@
     text-align: center;
 }
 
+/* The supplier page and the employee page always print on separate sheets. */
+.report-sheet-employees {
+    break-before: page;
+    page-break-before: always;
+}
+
 @media print {
     .report-sheet {
         max-width: none;

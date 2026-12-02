@@ -1383,4 +1383,7 @@
   <data name="Order placed!" xml:space="preserve">
     <value>Поръчката е приета!</value>
   </data>
+  <data name="Orders by Employee" xml:space="preserve">
+    <value>Поръчки по служители</value>
+  </data>
 </root>

@@ -29,23 +29,11 @@ else if (!string.IsNullOrEmpty(ErrorMessage))
 }
 else if (Report is not null)
 {
-    <article class="report-sheet">
+    @* Page 1 goes to the supplier: meal counts only, no employee names. *@
+    <article class="report-sheet report-sheet-supplier">
         <h1 class="report-title">@L["Menu Report"] — @Report.SupplierName</h1>
 
-        <section class="report-box report-box-info">
-            <div class="report-box-row">
-                <span class="report-label">@L["Supplier:"]</span>
-                <span>@Report.SupplierName</span>
-            </div>
-            <div class="report-box-row">
-                <span class="report-label">@L["Date:"]</span>
-                <span>@Report.MenuDate.ToString("dd.MM.yyyy")</span>
-            </div>
-            <div class="report-box-row">
-                <span class="report-label">@L["Active until:"]</span>
-                <span>@Report.ActiveUntil.ToString("dd.MM.yyyy HH:mm")</span>
-            </div>
-        </section>
+        @InfoBox(Report)
 
         @if (Report.Orders.Count == 0)
         {
@@ -53,46 +41,9 @@ else if (Report is not null)
         }
         else
         {
-            <table class="report-table">
-                <thead>
-                    <tr>
-                        <th class="col-index">№</th>
-                        <th>@L["Employee"]</th>
-                        <th>@L["Meal"]</th>
-                        <th class="text-end">@L["Price"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (int i = 0; i < Report.Orders.Count; i++)
-                    {
-                        MenuReportOrderDto order = Report.Orders[i];
-                        <tr>
-                            <td class="col-index">@(i + 1)</td>
-                            <td>@order.EmployeeName</td>
-                            <td>@order.MealName</td>
-                            <td class="text-end">@order.Price.ToString("0.00 €")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-
-        <section class="report-box report-box-summary">
-            <div class="report-box-row">
-                <span class="report-label">@L["Total Orders:"]</span>
-                <span class="text-end">@Report.Orders.Count</span>
-            </div>
-            <div class="report-box-row report-total">
-                <span class="report-label">@L["Total Amount:"]</span>
-                <span class="text-end report-total-amount">@TotalAmount.ToString("0.00 €")</span>
-            </div>
-        </section>
-
-        @if (MealSummaries.Count > 0)
-        {
             <h2 class="report-subtitle">@L["Meals Summary"]</h2>
 
-            <table class="report-table">
+            <table class="report-table report-table-meals">
                 <thead>
                     <tr>
                         <th class="col-index">№</th>
@@ -114,8 +65,79 @@ else if (Report is not null)
             </table>
         }
 
+        @SummaryBox(Report)
+
         <footer class="report-footer">
             @L["Generated on"] <strong>@GeneratedAt.ToString("dd.MM.yyyy HH:mm")</strong>
         </footer>
     </article>
+
+    @* Page 2 is internal: who ordered what. *@
+    @if (Report.Orders.Count > 0)
+    {
+        <article class="report-sheet report-sheet-employees">
+            <h1 class="report-title">@L["Orders by Employee"] — @Report.SupplierName</h1>
+
+            @InfoBox(Report)
+
+            <table class="report-table report-table-employees">
+                <thead>
+                    <tr>
+                        <th class="col-index">№</th>
+                        <th>@L["Employee"]</th>
+                        <th>@L["Meal"]</th>
+                        <th class="text-end">@L["Price"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Report.Orders.Count; i++)
+                    {
+                        MenuReportOrderDto order = Report.Orders[i];
+                        <tr>
+                            <td class="col-index">@(i + 1)</td>
+                            <td>@order.EmployeeName</td>
+                            <td>@order.MealName</td>
+                            <td class="text-end">@order.Price.ToString("0.00 €")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @SummaryBox(Report)
+
+            <footer class="report-footer">
+                @L["Generated on"] <strong>@GeneratedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+            </footer>
+        </article>
+    }
+}
+
+@code {
+    private RenderFragment InfoBox(MenuReportDto report) =>
+        @<section class="report-box report-box-info">
+            <div class="report-box-row">
+                <span class="report-label">@L["Supplier:"]</span>
+                <span>@report.SupplierName</span>
+            </div>
+            <div class="report-box-row">
+                <span class="report-label">@L["Date:"]</span>
+                <span>@report.MenuDate.ToString("dd.MM.yyyy")</span>
+            </div>
+            <div class="report-box-row">
+                <span class="report-label">@L["Active until:"]</span>
+                <span>@report.ActiveUntil.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+        </section>;
+
+    private RenderFragment SummaryBox(MenuReportDto report) =>
+        @<section class="report-box report-box-summary">
+            <div class="report-box-row">
+                <span class="report-label">@L["Total Orders:"]</span>
+                <span class="text-end">@report.Orders.Count</span>
+            </div>
+            <div class="report-box-row report-total">
+                <span class="report-label">@L["Total Amount:"]</span>
+                <span class="text-end report-total-amount">@TotalAmount.ToString("0.00 €")</span>
+            </div>
+        </section>;
 }
