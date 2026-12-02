@@ -15,7 +15,8 @@ public interface IObligationTypeRepository
     Task AddAsync(ObligationType obligationType, CancellationToken cancellationToken = default);
 
     // Returns false when the type does not exist (or is deleted).
-    Task<bool> RenameAsync(Guid id, string name, CancellationToken cancellationToken = default);
+    // Also sets the identifier kind; callers must check that no identifiers exist before changing it.
+    Task<bool> RenameAsync(Guid id, string name, ObligationIdentifierKind identifierKind, CancellationToken cancellationToken = default);
 
     Task<bool> SoftDeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }

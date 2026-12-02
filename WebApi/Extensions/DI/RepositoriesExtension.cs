@@ -30,6 +30,7 @@ public static class RepositoriesExtension
         services.AddScoped<IOrderReminderRepository, OrderReminderRepository>();
         services.AddScoped<IOtherObligationRepository, OtherObligationRepository>();
         services.AddScoped<IObligationTypeRepository, ObligationTypeRepository>();
+        services.AddScoped<IObligationIdentifierRepository, ObligationIdentifierRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IMealOrderRepository, MealOrderRepository>();
         services.AddScoped<IMealRepository, MealRepository>();

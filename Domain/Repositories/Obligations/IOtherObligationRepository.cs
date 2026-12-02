@@ -22,6 +22,7 @@ public interface IOtherObligationRepository
         ObligationType obligationType,
         decimal amount,
         DateTime date,
+        EmployeeObligationIdentifier? identifier = null,
         CancellationToken cancellationToken = default);
 
     Task<bool> SoftDeleteAsync(Guid id, CancellationToken cancellationToken = default);

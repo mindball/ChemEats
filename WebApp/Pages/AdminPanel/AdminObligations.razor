@@ -20,6 +20,9 @@
             <li class="nav-item">
                 <a class="nav-link" href="admin/payments/obligation-types"><i class="bi bi-tags me-1"></i>@L["Expense Types"]</a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="admin/payments/identifiers"><i class="bi bi-phone me-1"></i>@L["GSM Numbers"]</a>
+            </li>
         </ul>
     </div>
 
@@ -137,6 +140,19 @@
                                 </div>
                             }
                         </div>
+                        @if (AvailableIdentifiers.Count > 0)
+                        {
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold" for="obligationIdentifier">@L["GSM number"]</label>
+                                <select id="obligationIdentifier" class="form-select" @bind="FormIdentifierValue">
+                                    <option value="">@L["-- Not specified --"]</option>
+                                    @foreach (ObligationIdentifierDto identifier in AvailableIdentifiers)
+                                    {
+                                        <option value="@identifier.Id">@AdminObligationIdentifiersBase.FormatGsm(identifier.Value)@(identifier.Label is null ? string.Empty : $" ({identifier.Label})")</option>
+                                    }
+                                </select>
+                            </div>
+                        }
                         <div class="col-md-2">
                             <label class="form-label small fw-semibold" for="obligationAmount">@L["Amount (€)"]</label>
                             <input id="obligationAmount" type="number" class="form-control" min="0.01" step="0.01" @bind="FormAmount" />
@@ -224,7 +240,7 @@
                                                    @onchange="@(e => ToggleSelection(item.Id, e.Value is true))" />
                                         </td>
                                         <td><small>@item.Date.ToString("dd.MM.yyyy")</small></td>
-                                        <td class="fw-semibold">@item.Description</td>
+                                        <td class="fw-semibold">@item.Description@if (item.IdentifierValue is not null){<span class="text-muted fw-normal small ms-1">(@AdminObligationIdentifiersBase.FormatGsm(item.IdentifierValue))</span>}</td>
                                         <td class="text-end fw-bold">@FormatEuro(item.Amount)</td>
                                         <td><small>@item.CreatedByName</small></td>
                                         <td class="text-center">

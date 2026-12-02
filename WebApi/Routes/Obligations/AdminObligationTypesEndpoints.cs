@@ -4,6 +4,7 @@ using Domain.Repositories.Obligations;
 using MapsterMapper;
 using Microsoft.AspNetCore.Identity;
 using Shared;
+using Shared.Common.Enums;
 using Shared.DTOs.Obligations;
 using WebApi.Infrastructure.Filters;
 
@@ -70,13 +71,19 @@ public static class AdminObligationTypesEndpoints
             if (admin is null)
                 return Results.Unauthorized();
 
-            if (await obligationTypeRepository.NameExistsAsync(requestDto!.Name, cancellationToken: cancellationToken))
+            if (!Enum.IsDefined(requestDto!.IdentifierKind))
+            {
+                logger.LogWarning("Create expense type rejected - unknown identifier kind {Kind}", requestDto.IdentifierKind);
+                return Results.BadRequest("Unknown identifier kind.");
+            }
+
+            if (await obligationTypeRepository.NameExistsAsync(requestDto.Name, cancellationToken: cancellationToken))
             {
                 logger.LogWarning("Create expense type rejected - name {TypeName} already exists", requestDto.Name);
                 return Results.Conflict("An expense type with this name already exists.");
             }
 
-            ObligationType obligationType = ObligationType.Create(requestDto.Name);
+            ObligationType obligationType = ObligationType.Create(requestDto.Name, ToDomainKind(requestDto.IdentifierKind));
             await obligationTypeRepository.AddAsync(obligationType, cancellationToken);
 
             logger.LogInformation(
@@ -99,6 +106,7 @@ public static class AdminObligationTypesEndpoints
         Guid obligationTypeId,
         SaveObligationTypeDto? requestDto,
         IObligationTypeRepository obligationTypeRepository,
+        IObligationIdentifierRepository identifierRepository,
         UserManager<ApplicationUser> userManager,
         HttpContext httpContext,
         IMapper mapper,
@@ -118,13 +126,31 @@ public static class AdminObligationTypesEndpoints
             if (admin is null)
                 return Results.Unauthorized();
 
-            if (await obligationTypeRepository.NameExistsAsync(requestDto!.Name, obligationTypeId, cancellationToken))
+            if (!Enum.IsDefined(requestDto!.IdentifierKind))
+            {
+                logger.LogWarning("Rename expense type {TypeId} rejected - unknown identifier kind {Kind}", obligationTypeId, requestDto.IdentifierKind);
+                return Results.BadRequest("Unknown identifier kind.");
+            }
+
+            ObligationType? existing = await obligationTypeRepository.GetByIdAsync(obligationTypeId, cancellationToken);
+            ObligationIdentifierKind newKind = ToDomainKind(requestDto.IdentifierKind);
+
+            // Identifiers were normalized for the old kind; changing it would leave them inconsistent.
+            if (existing is not null
+                && existing.IdentifierKind != newKind
+                && await identifierRepository.AnyForTypeAsync(obligationTypeId, cancellationToken))
+            {
+                logger.LogWarning("Rename expense type {TypeId} rejected - identifier kind cannot change while identifiers exist", obligationTypeId);
+                return Results.Conflict("Remove the employee identifiers of this type before changing what it stores.");
+            }
+
+            if (await obligationTypeRepository.NameExistsAsync(requestDto.Name, obligationTypeId, cancellationToken))
             {
                 logger.LogWarning("Rename expense type {TypeId} rejected - name {TypeName} already exists", obligationTypeId, requestDto.Name);
                 return Results.Conflict("An expense type with this name already exists.");
             }
 
-            bool renamed = await obligationTypeRepository.RenameAsync(obligationTypeId, requestDto.Name, cancellationToken);
+            bool renamed = await obligationTypeRepository.RenameAsync(obligationTypeId, requestDto.Name, newKind, cancellationToken);
             if (!renamed)
             {
                 logger.LogWarning("Rename expense type rejected - type {TypeId} not found", obligationTypeId);
@@ -187,6 +213,9 @@ public static class AdminObligationTypesEndpoints
             throw;
         }
     }
+
+    private static ObligationIdentifierKind ToDomainKind(ObligationIdentifierKindDto kind) =>
+        (ObligationIdentifierKind)(int)kind;
 
     private static string? ValidateName(string? name)
     {

@@ -89,6 +89,7 @@ public static class AdminObligationsEndpoints
         CreateOtherObligationDto? requestDto,
         IOtherObligationRepository obligationRepository,
         IObligationTypeRepository obligationTypeRepository,
+        IObligationIdentifierRepository identifierRepository,
         UserManager<ApplicationUser> userManager,
         HttpContext httpContext,
         IMapper mapper,
@@ -136,13 +137,25 @@ public static class AdminObligationsEndpoints
                 return Results.BadRequest("Unknown expense type.");
             }
 
+            EmployeeObligationIdentifier? identifier = null;
+            if (requestDto.IdentifierId.HasValue)
+            {
+                identifier = await identifierRepository.GetByIdAsync(requestDto.IdentifierId.Value, cancellationToken);
+                if (identifier is null)
+                {
+                    logger.LogWarning("Create obligation rejected - identifier {IdentifierId} not found", requestDto.IdentifierId);
+                    return Results.BadRequest("Unknown identifier.");
+                }
+            }
+
             OtherObligation obligation = OtherObligation.Create(
                 employee.Id,
                 obligationType,
                 requestDto.Amount,
                 requestDto.Date,
                 DateTime.Now,
-                admin.Id);
+                admin.Id,
+                identifier);
 
             await obligationRepository.AddAsync(obligation, cancellationToken);
 
@@ -175,6 +188,7 @@ public static class AdminObligationsEndpoints
         UpdateOtherObligationDto? requestDto,
         IOtherObligationRepository obligationRepository,
         IObligationTypeRepository obligationTypeRepository,
+        IObligationIdentifierRepository identifierRepository,
         UserManager<ApplicationUser> userManager,
         HttpContext httpContext,
         IMapper mapper,
@@ -211,11 +225,25 @@ public static class AdminObligationsEndpoints
                 return Results.BadRequest("Unknown expense type.");
             }
 
+            EmployeeObligationIdentifier? identifier = null;
+            if (requestDto.IdentifierId.HasValue)
+            {
+                identifier = await identifierRepository.GetByIdAsync(requestDto.IdentifierId.Value, cancellationToken);
+                if (identifier is null)
+                {
+                    logger.LogWarning("Update obligation {ObligationId} rejected - identifier {IdentifierId} not found",
+                        obligationId,
+                        requestDto.IdentifierId);
+                    return Results.BadRequest("Unknown identifier.");
+                }
+            }
+
             bool updated = await obligationRepository.UpdateAsync(
                 obligationId,
                 obligationType,
                 requestDto.Amount,
                 requestDto.Date,
+                identifier,
                 cancellationToken);
 
             if (!updated)

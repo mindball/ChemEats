@@ -14,5 +14,7 @@ public sealed record OtherObligationDto(
     string? CreatedByName,
     PaymentStatusDto PaymentStatus,
     DateTime? PaidOn,
-    string? PaidByName
+    string? PaidByName,
+    Guid? IdentifierId = null,
+    string? IdentifierValue = null
 );

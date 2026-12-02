@@ -14,5 +14,7 @@ public sealed record OtherObligationItem(
     string? CreatedByName,
     PaymentStatus PaymentStatus,
     DateTime? PaidOn,
-    string? PaidByName
+    string? PaidByName,
+    Guid? IdentifierId = null,
+    string? IdentifierValue = null
 );

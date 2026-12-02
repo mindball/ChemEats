@@ -20,6 +20,11 @@ public class ObligationTypeConfiguration : IEntityTypeConfiguration<ObligationTy
             .HasMaxLength(ObligationType.NameMaxLength)
             .IsRequired();
 
+        builder.Property(t => t.IdentifierKind)
+            .HasConversion<int>()
+            .HasDefaultValue(ObligationIdentifierKind.None)
+            .IsRequired();
+
         builder.HasIndex(t => t.IsDeleted)
             .HasDatabaseName("IX_OblTypes_IsDeleted");
     }

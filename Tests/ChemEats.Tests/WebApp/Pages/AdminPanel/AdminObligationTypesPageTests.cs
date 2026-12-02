@@ -4,6 +4,7 @@ using AngleSharp.Dom;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Shared.Common.Enums;
 using Shared.DTOs.Obligations;
 using WebApp.Pages.AdminPanel;
 using WebApp.Services.Obligations;
@@ -42,7 +43,7 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
         _typeDataServiceMock.SetupSequence(service => service.GetObligationTypesAsync())
             .ReturnsAsync([])
             .ReturnsAsync([new ObligationTypeDto(Guid.NewGuid(), "Printer toner")]);
-        _typeDataServiceMock.Setup(service => service.CreateObligationTypeAsync("Printer toner"))
+        _typeDataServiceMock.Setup(service => service.CreateObligationTypeAsync("Printer toner", ObligationIdentifierKindDto.None))
             .ReturnsAsync(new ObligationTypeDto(Guid.NewGuid(), "Printer toner"));
 
         IRenderedComponent<AdminObligationTypes> component = RenderComponent<AdminObligationTypes>();
@@ -55,7 +56,7 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
             Assert.Contains("Expense type \"Printer toner\" added.", component.Find(".alert-success").TextContent);
             Assert.Single(component.FindAll("tbody tr"));
         });
-        _typeDataServiceMock.Verify(service => service.CreateObligationTypeAsync("Printer toner"), Times.Once);
+        _typeDataServiceMock.Verify(service => service.CreateObligationTypeAsync("Printer toner", ObligationIdentifierKindDto.None), Times.Once);
     }
 
     [Fact]
@@ -68,14 +69,14 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
         component.Find("button.add-obligation-type-button").Click();
 
         Assert.Contains("Name is required.", component.Find(".alert-danger").TextContent);
-        _typeDataServiceMock.Verify(service => service.CreateObligationTypeAsync(It.IsAny<string>()), Times.Never);
+        _typeDataServiceMock.Verify(service => service.CreateObligationTypeAsync(It.IsAny<string>(), It.IsAny<ObligationIdentifierKindDto>()), Times.Never);
     }
 
     [Fact]
     public void AddButton_WhenServiceRejectsDuplicate_ShouldShowError()
     {
         _typeDataServiceMock.Setup(service => service.GetObligationTypesAsync()).ReturnsAsync([]);
-        _typeDataServiceMock.Setup(service => service.CreateObligationTypeAsync("Toner"))
+        _typeDataServiceMock.Setup(service => service.CreateObligationTypeAsync("Toner", ObligationIdentifierKindDto.None))
             .ReturnsAsync((ObligationTypeDto?)null);
 
         IRenderedComponent<AdminObligationTypes> component = RenderComponent<AdminObligationTypes>();

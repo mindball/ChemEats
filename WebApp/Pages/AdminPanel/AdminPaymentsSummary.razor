@@ -19,6 +19,9 @@
             <li class="nav-item">
                 <a class="nav-link" href="admin/payments/obligation-types"><i class="bi bi-tags me-1"></i>@L["Expense Types"]</a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="admin/payments/identifiers"><i class="bi bi-phone me-1"></i>@L["GSM Numbers"]</a>
+            </li>
         </ul>
     </div>
 
@@ -110,11 +113,9 @@
                             <tr>
                                 <th><i class="bi bi-person me-1"></i>@L["Employee"]</th>
                                 <th class="text-end"><i class="bi bi-list-check me-1"></i>@L["Unpaid Orders"]</th>
-                                <th class="text-end"><i class="bi bi-tag me-1"></i>@L["Gross"]</th>
-                                <th class="text-end"><i class="bi bi-percent me-1"></i>@L["Company Portion"]</th>
-                                <th class="text-end"><i class="bi bi-cash me-1"></i>@L["Balance Owed"]</th>
-                                <th class="text-end"><i class="bi bi-hourglass-split me-1"></i>@L["Earlier"]</th>
-                                <th class="text-end"><i class="bi bi-bag me-1"></i>@L["Other"]</th>
+                                <th class="text-end" title="@L["Food for the period, after the company portion"]"><i class="bi bi-egg-fried me-1"></i>@L["Food"]</th>
+                                <th class="text-end" title="@L["Unpaid food before the start date"]"><i class="bi bi-hourglass-split me-1"></i>@L["Food (earlier)"]</th>
+                                <th class="text-end" title="@L["Unpaid GSM fees and other non-food obligations up to the end date"]"><i class="bi bi-phone me-1"></i>@L["GSM / other"]</th>
                                 <th class="text-end"><i class="bi bi-wallet2 me-1"></i>@L["Total Due"]</th>
                                 <th class="text-center"></th>
                             </tr>
@@ -126,17 +127,6 @@
                                 <tr>
                                     <td class="fw-semibold">@summary.EmployeeName</td>
                                     <td class="text-end">@summary.UnpaidCount</td>
-                                    <td class="text-end">@FormatEuro(summary.GrossAmount)</td>
-                                    <td class="text-end text-success">
-                                        @if (summary.PortionAmount > 0)
-                                        {
-                                            <span>-@FormatEuro(summary.PortionAmount)</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">—</span>
-                                        }
-                                    </td>
                                     <td class="text-end fw-bold">@FormatEuro(summary.NetAmount)</td>
                                     <td class="text-end">
                                         @if (summary.EarlierUnpaidCount > 0)
@@ -176,7 +166,7 @@
                                                 }
                                                 else
                                                 {
-                                                    <i class="bi bi-cash-stack me-1"></i><span>@L["Pay"]</span>
+                                                    <i class="bi bi-cash-stack me-1"></i><span>@L["Pay food"]</span>
                                                 }
                                             </button>
                                         }
@@ -188,8 +178,6 @@
                             <tr class="fw-bold">
                                 <td>@L["Grand Total"]</td>
                                 <td class="text-end">@TotalUnpaidCount</td>
-                                <td class="text-end">@FormatEuro(TotalGrossAmount)</td>
-                                <td class="text-end text-success">-@FormatEuro(TotalPortionAmount)</td>
                                 <td class="text-end">@FormatEuro(TotalNetAmount)</td>
                                 <td class="text-end">@FormatEuro(TotalEarlierNetAmount)</td>
                                 <td class="text-end">@FormatEuro(TotalOtherAmount)</td>
@@ -202,8 +190,8 @@
 
                 <div class="card-footer bg-light small text-muted">
                     <i class="bi bi-info-circle me-1"></i>@L["Only completed orders (finalized menus) are counted; paid, pending, cancelled and deleted orders are excluded. The company portion is applied once per employee per day at payment; unpaid days show the expected portion."]
-                    @L["Earlier is unpaid orders before the start date; Pay settles the meals up to the end date."]
-                    @L["Other is unpaid non-food obligations up to the end date; they are paid separately on the Other Obligations page."]
+                    @L["Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid."]
+                    @L["GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page."]
                 </div>
             </div>
         }

@@ -44,6 +44,7 @@ public class AdminObligationsEndpointsTests
             request,
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin, Employee).Object,
             CreateHttpContext("admin"),
             mapperMock.Object,
@@ -76,6 +77,7 @@ public class AdminObligationsEndpointsTests
             request,
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin, Employee).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,
@@ -97,6 +99,7 @@ public class AdminObligationsEndpointsTests
             request,
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin, Employee).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,
@@ -115,6 +118,7 @@ public class AdminObligationsEndpointsTests
             null,
             new Mock<IOtherObligationRepository>().Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin, Employee).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,
@@ -135,6 +139,7 @@ public class AdminObligationsEndpointsTests
             request,
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin, Employee).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,
@@ -156,6 +161,7 @@ public class AdminObligationsEndpointsTests
             request,
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(null, Employee).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,
@@ -178,6 +184,7 @@ public class AdminObligationsEndpointsTests
                 It.Is<ObligationType>(type => type.Id == Toner.Id),
                 30m,
                 new DateTime(2026, 10, 7),
+                null,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         repositoryMock.Setup(repository => repository.GetItemByIdAsync(obligationId, It.IsAny<CancellationToken>()))
@@ -193,6 +200,7 @@ public class AdminObligationsEndpointsTests
             request,
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin).Object,
             CreateHttpContext("admin"),
             mapperMock.Object,
@@ -208,7 +216,7 @@ public class AdminObligationsEndpointsTests
     public async Task UpdateObligationAsync_WhenObligationDoesNotExist_ShouldReturnNotFound()
     {
         Mock<IOtherObligationRepository> repositoryMock = new();
-        repositoryMock.Setup(repository => repository.UpdateAsync(It.IsAny<Guid>(), It.IsAny<ObligationType>(), It.IsAny<decimal>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+        repositoryMock.Setup(repository => repository.UpdateAsync(It.IsAny<Guid>(), It.IsAny<ObligationType>(), It.IsAny<decimal>(), It.IsAny<DateTime>(), It.IsAny<EmployeeObligationIdentifier?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         IResult result = await InvokePrivateResultMethodAsync(
@@ -217,6 +225,7 @@ public class AdminObligationsEndpointsTests
             new UpdateOtherObligationDto(Toner.Id, 30m, DateTime.Today),
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,
@@ -237,6 +246,7 @@ public class AdminObligationsEndpointsTests
             new UpdateOtherObligationDto(Toner.Id, 0m, DateTime.Today),
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,
@@ -258,6 +268,7 @@ public class AdminObligationsEndpointsTests
             new UpdateOtherObligationDto(Guid.NewGuid(), 10m, DateTime.Today),
             repositoryMock.Object,
             CreateTypeRepositoryMock(Toner).Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin).Object,
             CreateHttpContext("admin"),
             new Mock<IMapper>().Object,

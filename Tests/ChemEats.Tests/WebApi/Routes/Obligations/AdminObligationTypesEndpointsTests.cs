@@ -133,7 +133,7 @@ public class AdminObligationTypesEndpointsTests
         Mock<IObligationTypeRepository> repositoryMock = new();
         repositoryMock.Setup(repository => repository.NameExistsAsync("Printer toner", type.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
-        repositoryMock.Setup(repository => repository.RenameAsync(type.Id, "Printer toner", It.IsAny<CancellationToken>()))
+        repositoryMock.Setup(repository => repository.RenameAsync(type.Id, "Printer toner", ObligationIdentifierKind.None, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         repositoryMock.Setup(repository => repository.GetByIdAsync(type.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(type);
@@ -143,6 +143,7 @@ public class AdminObligationTypesEndpointsTests
             type.Id,
             new SaveObligationTypeDto("Printer toner"),
             repositoryMock.Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin).Object,
             CreateHttpContext("admin"),
             CreateMapper(),
@@ -160,7 +161,7 @@ public class AdminObligationTypesEndpointsTests
         Mock<IObligationTypeRepository> repositoryMock = new();
         repositoryMock.Setup(repository => repository.NameExistsAsync(It.IsAny<string>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
-        repositoryMock.Setup(repository => repository.RenameAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        repositoryMock.Setup(repository => repository.RenameAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<ObligationIdentifierKind>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         IResult result = await InvokePrivateResultMethodAsync(
@@ -168,6 +169,7 @@ public class AdminObligationTypesEndpointsTests
             Guid.NewGuid(),
             new SaveObligationTypeDto("Toner"),
             repositoryMock.Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin).Object,
             CreateHttpContext("admin"),
             CreateMapper(),
@@ -190,6 +192,7 @@ public class AdminObligationTypesEndpointsTests
             typeId,
             new SaveObligationTypeDto("Keyboard"),
             repositoryMock.Object,
+            new Mock<IObligationIdentifierRepository>().Object,
             CreateUserManagerMock(Admin).Object,
             CreateHttpContext("admin"),
             CreateMapper(),
@@ -197,7 +200,7 @@ public class AdminObligationTypesEndpointsTests
             CancellationToken.None);
 
         AssertHttpResultType(result, "Conflict");
-        repositoryMock.Verify(repository => repository.RenameAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        repositoryMock.Verify(repository => repository.RenameAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<ObligationIdentifierKind>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

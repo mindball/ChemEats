@@ -62,7 +62,7 @@ public sealed class ObligationTypeRepositoryTests : IDisposable
         ObligationType type = TestDataFactory.CreateObligationType("Toner");
         await SeedAsync(type);
 
-        bool renamed = await _repository.RenameAsync(type.Id, "Printer toner");
+        bool renamed = await _repository.RenameAsync(type.Id, "Printer toner", ObligationIdentifierKind.None);
 
         Assert.True(renamed);
         Assert.Equal("Printer toner", (await _repository.GetByIdAsync(type.Id))!.Name);
@@ -71,7 +71,7 @@ public sealed class ObligationTypeRepositoryTests : IDisposable
     [Fact]
     public async Task RenameAsync_WhenTypeDoesNotExist_ShouldReturnFalse()
     {
-        Assert.False(await _repository.RenameAsync(Guid.NewGuid(), "Toner"));
+        Assert.False(await _repository.RenameAsync(Guid.NewGuid(), "Toner", ObligationIdentifierKind.None));
     }
 
     [Fact]

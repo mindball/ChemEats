@@ -1,0 +1,295 @@
+@page "/admin/payments/identifiers"
+@using Shared.Common.Enums
+@using Shared.DTOs.Employees
+@using Shared.DTOs.Obligations
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+@inherits AdminObligationIdentifiersBase
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="mb-0" style="color: #003d61;"><i class="bi bi-cash-coin me-2"></i>@L["Payments"]</h3>
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link" href="admin/payments"><i class="bi bi-person me-1"></i>@L["By Employee"]</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="admin/payments/summary"><i class="bi bi-people me-1"></i>@L["Outstanding Summary"]</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="admin/payments/obligations"><i class="bi bi-bag me-1"></i>@L["Other Obligations"]</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="admin/payments/obligation-types"><i class="bi bi-tags me-1"></i>@L["Expense Types"]</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="admin/payments/identifiers"><i class="bi bi-phone me-1"></i>@L["GSM Numbers"]</a>
+            </li>
+        </ul>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@ErrorMessage
+            <button type="button" class="btn-close" @onclick="@(() => ErrorMessage = null)"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@SuccessMessage
+            <button type="button" class="btn-close" @onclick="@(() => SuccessMessage = null)"></button>
+        </div>
+    }
+
+    @if (!IsLoading && IdentifierTypes.Count == 0)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>@L["No expense type stores GSM numbers yet. Enable it for a type on the"]
+            <a href="admin/payments/obligation-types">@L["Expense Types"]</a> @L["tab."]
+        </div>
+    }
+
+    <div class="card mb-3 border-primary">
+        <div class="card-body">
+            <h6 class="card-title mb-3"><i class="bi bi-search me-2"></i>@L["Find by number"]</h6>
+            <div class="row g-2">
+                <div class="col-md-5">
+                    <input id="identifierSearch" type="search" class="form-control" placeholder="@L["e.g. +359 888 123 or part of a number"]"
+                           @bind="SearchText" @bind:event="oninput"
+                           @onkeydown="@(async e => { if (e.Key == "Enter") await LoadIdentifiersAsync(); })" />
+                </div>
+                @if (IdentifierTypes.Count > 1)
+                {
+                    <div class="col-md-3">
+                        <select class="form-select" @bind="FilterTypeValue">
+                            <option value="">@L["All types"]</option>
+                            @foreach (ObligationTypeDto type in IdentifierTypes)
+                            {
+                                <option value="@type.Id">@type.Name</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100 search-identifiers-button" @onclick="LoadIdentifiersAsync" disabled="@IsLoading">
+                        <i class="bi bi-search me-1"></i>@L["Search"]
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100" @onclick="ClearSearchAsync" disabled="@IsLoading">@L["Show all"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (IdentifierTypes.Count > 0)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6 class="card-title mb-3"><i class="bi bi-plus-circle me-2"></i>@L["Add a number to an employee"]</h6>
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <select id="identifierEmployee" class="form-select" @bind="FormUserId">
+                            <option value="">@L["-- Select employee --"]</option>
+                            @foreach (EmployeeDto employee in Employees)
+                            {
+                                <option value="@employee.UserId">@employee.FullName</option>
+                            }
+                        </select>
+                    </div>
+                    @if (IdentifierTypes.Count > 1)
+                    {
+                        <div class="col-md-2">
+                            <select class="form-select" @bind="FormTypeValue">
+                                <option value="">@L["-- Select expense type --"]</option>
+                                @foreach (ObligationTypeDto type in IdentifierTypes)
+                                {
+                                    <option value="@type.Id">@type.Name</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <div class="col-md-2">
+                        <input id="identifierValue" type="tel" class="form-control" placeholder="@L["GSM number"]" @bind="FormValue" />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" maxlength="@LabelMaxLength" placeholder="@L["Note (optional)"]" @bind="FormLabel" />
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100 add-identifier-button" @onclick="AddAsync" disabled="@IsProcessing">
+                            <i class="bi bi-plus-lg me-1"></i>@L["Add"]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (IsLoading && Identifiers is null)
+    {
+        <div class="d-flex justify-content-center align-items-center" style="min-height: 200px;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">@L["Loading..."]</span>
+            </div>
+        </div>
+    }
+    else if (Identifiers is not null)
+    {
+        @if (Identifiers.Count == 0)
+        {
+            <div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>@L["No numbers found."]</div>
+        }
+        else
+        {
+            <div class="card mb-3">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>@L["Number ({0})", Identifiers.Count]</th>
+                                <th>@L["Employee"]</th>
+                                @if (IdentifierTypes.Count > 1)
+                                {
+                                    <th>@L["Expense type"]</th>
+                                }
+                                <th>@L["Note"]</th>
+                                <th style="width: 170px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (ObligationIdentifierDto item in Identifiers)
+                            {
+                                <tr class="identifier-row @(SelectedIdentifier?.Id == item.Id ? "table-primary" : string.Empty)"
+                                    style="cursor: pointer;" @onclick="() => SelectAsync(item)">
+                                    <td class="fw-semibold text-nowrap">@FormatValue(item)</td>
+                                    <td>@item.EmployeeName</td>
+                                    @if (IdentifierTypes.Count > 1)
+                                    {
+                                        <td>@item.ObligationTypeName</td>
+                                    }
+                                    <td class="text-muted">@item.Label</td>
+                                    <td class="text-end text-nowrap">
+                                        <button class="btn btn-sm btn-success me-1 add-fee-button" title="@L["Add fee"]"
+                                                @onclick="() => OpenFeeDialog(item)" @onclick:stopPropagation="true" disabled="@IsProcessing">
+                                            <i class="bi bi-plus-lg me-1"></i>@L["Fee"]
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" title="@L["Remove"]"
+                                                @onclick="() => DeleteAsync(item)" @onclick:stopPropagation="true" disabled="@IsProcessing">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+
+    @if (SelectedIdentifier is not null)
+    {
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span>
+                    <i class="bi bi-person me-1"></i><strong>@SelectedIdentifier.EmployeeName</strong>
+                    – @SelectedIdentifier.ObligationTypeName (@FormatValue(SelectedIdentifier))
+                </span>
+                <span class="d-flex gap-2">
+                <button class="btn btn-sm btn-success" @onclick="() => OpenFeeDialog(SelectedIdentifier)" disabled="@IsProcessing">
+                    <i class="bi bi-plus-lg me-1"></i>@L["Add fee"]
+                </button>
+                <a class="btn btn-sm btn-outline-primary"
+                   href="@($"admin/payments/obligations?userId={Uri.EscapeDataString(SelectedIdentifier.UserId)}&allDates=true")">
+                    <i class="bi bi-bag me-1"></i>@L["Open in Other Obligations"]
+                </a>
+                </span>
+            </div>
+            @if (SelectedObligations is null)
+            {
+                <div class="card-body text-muted">@L["Loading..."]</div>
+            }
+            else if (SelectedObligations.Count == 0)
+            {
+                <div class="card-body text-muted">@L["No obligations of this type yet."]</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>@L["Date"]</th>
+                                <th>@L["Number"]</th>
+                                <th class="text-end">@L["Amount"]</th>
+                                <th>@L["Status"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (OtherObligationDto obligation in SelectedObligations)
+                            {
+                                <tr>
+                                    <td>@obligation.Date.ToString("dd.MM.yyyy")</td>
+                                    <td>@(obligation.IdentifierValue is null ? "—" : FormatGsm(obligation.IdentifierValue))</td>
+                                    <td class="text-end fw-bold">@AdminObligationsBase.FormatEuro(obligation.Amount)</td>
+                                    <td>
+                                        @if (obligation.PaymentStatus == PaymentStatusDto.Paid)
+                                        {
+                                            <span class="badge bg-success">@L["Paid"]</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">@L["Unpaid"]</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+
+    @if (FeeIdentifier is not null)
+    {
+        <div class="modal fade show d-block fee-dialog" tabindex="-1" role="dialog" style="background: rgba(0, 0, 0, 0.4);">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="bi bi-phone me-2"></i>@FeeIdentifier.ObligationTypeName</h5>
+                        <button type="button" class="btn-close" @onclick="CloseFeeDialog" disabled="@IsProcessing"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-3">
+                            <strong>@FeeIdentifier.EmployeeName</strong><br />
+                            <span class="text-muted">@L["Number"]: @FormatValue(FeeIdentifier)</span>
+                        </p>
+                        @if (!string.IsNullOrEmpty(FeeError))
+                        {
+                            <div class="alert alert-danger py-2">@FeeError</div>
+                        }
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="feeAmount">@L["Amount (€)"]</label>
+                                <input id="feeAmount" type="number" class="form-control" min="0.01" step="0.01" @bind="FeeAmount" autofocus />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="feeDate">@L["Date"]</label>
+                                <input id="feeDate" type="date" class="form-control" @bind="FeeDate" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-secondary" @onclick="CloseFeeDialog" disabled="@IsProcessing">@L["Cancel"]</button>
+                        <button class="btn btn-success save-fee-button" @onclick="SaveFeeAsync" disabled="@IsProcessing">
+                            <i class="bi bi-save me-1"></i>@L["Save"]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

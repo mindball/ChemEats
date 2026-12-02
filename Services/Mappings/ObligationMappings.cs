@@ -12,5 +12,6 @@ public class ObligationMappings : IRegister
         // PaymentStatus -> PaymentStatusDto is configured in OrderMappings.
         config.NewConfig<OtherObligationItem, OtherObligationDto>();
         config.NewConfig<ObligationType, ObligationTypeDto>();
+        config.NewConfig<ObligationIdentifierItem, ObligationIdentifierDto>();
     }
 }

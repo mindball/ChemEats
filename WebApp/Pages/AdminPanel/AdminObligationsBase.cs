@@ -21,6 +21,7 @@ public class AdminObligationsBase : LocalizedComponentBase
 
     [Inject] protected IObligationDataService ObligationDataService { get; init; } = null!;
     [Inject] protected IObligationTypeDataService ObligationTypeDataService { get; init; } = null!;
+    [Inject] protected IObligationIdentifierDataService IdentifierDataService { get; init; } = null!;
     [Inject] protected IEmployeeDataService EmployeeDataService { get; init; } = null!;
     [Inject] protected IJSRuntime JsRuntime { get; init; } = null!;
 
@@ -65,6 +66,21 @@ public class AdminObligationsBase : LocalizedComponentBase
         get => FormTypeId?.ToString() ?? string.Empty;
         set => FormTypeId = Guid.TryParse(value, out Guid id) ? id : null;
     }
+    protected Guid? FormIdentifierId { get; set; }
+
+    // String view of FormIdentifierId for the <select> binding; an empty value means "not specified".
+    protected string FormIdentifierValue
+    {
+        get => FormIdentifierId?.ToString() ?? string.Empty;
+        set => FormIdentifierId = Guid.TryParse(value, out Guid id) ? id : null;
+    }
+
+    // Identifiers (e.g. GSM numbers) of the loaded employee; the form offers those of the selected type.
+    protected List<ObligationIdentifierDto> EmployeeIdentifiers { get; private set; } = [];
+    protected List<ObligationIdentifierDto> AvailableIdentifiers =>
+        FormTypeId.HasValue
+            ? EmployeeIdentifiers.Where(i => i.ObligationTypeId == FormTypeId.Value).ToList()
+            : [];
     protected decimal? FormAmount { get; set; }
     protected DateTime? FormDate { get; set; }
 
@@ -197,6 +213,8 @@ public class AdminObligationsBase : LocalizedComponentBase
             }
 
             Obligations = obligations;
+            if (LoadedUserId != SelectedUserId || EmployeeIdentifiers.Count == 0)
+                EmployeeIdentifiers = await IdentifierDataService.GetIdentifiersAsync(userId: SelectedUserId) ?? [];
             LoadedUserId = SelectedUserId;
             LoadedAllDates = AllDates;
             LoadedEndDate = AllDates ? null : EndDate?.Date;
@@ -219,6 +237,7 @@ public class AdminObligationsBase : LocalizedComponentBase
         EditingId = obligation.Id;
         // A deleted (or missing) type is not in the list, so the admin has to pick a current one.
         FormTypeId = ObligationTypes.Any(t => t.Id == obligation.ObligationTypeId) ? obligation.ObligationTypeId : null;
+        FormIdentifierId = obligation.IdentifierId;
         FormAmount = obligation.Amount;
         FormDate = obligation.Date.Date;
     }
@@ -227,6 +246,7 @@ public class AdminObligationsBase : LocalizedComponentBase
     {
         EditingId = null;
         FormTypeId = null;
+        FormIdentifierId = null;
         FormAmount = null;
         FormDate = DateTime.Today;
     }
@@ -267,12 +287,13 @@ public class AdminObligationsBase : LocalizedComponentBase
         try
         {
             Guid typeId = FormTypeId!.Value;
+            Guid? identifierId = AvailableIdentifiers.Any(i => i.Id == FormIdentifierId) ? FormIdentifierId : null;
             OtherObligationDto? saved = EditingId.HasValue
                 ? await ObligationDataService.UpdateObligationAsync(
                     EditingId.Value,
-                    new UpdateOtherObligationDto(typeId, FormAmount!.Value, FormDate!.Value.Date))
+                    new UpdateOtherObligationDto(typeId, FormAmount!.Value, FormDate!.Value.Date, identifierId))
                 : await ObligationDataService.CreateObligationAsync(
-                    new CreateOtherObligationDto(LoadedUserId, typeId, FormAmount!.Value, FormDate!.Value.Date));
+                    new CreateOtherObligationDto(LoadedUserId, typeId, FormAmount!.Value, FormDate!.Value.Date, identifierId));
 
             if (saved is null)
             {
@@ -419,7 +440,7 @@ public class AdminObligationsBase : LocalizedComponentBase
         }
     }
 
-    protected static string FormatEuro(decimal amount)
+    public static string FormatEuro(decimal amount)
     {
         NumberFormatInfo numberFormat = (NumberFormatInfo)CultureInfo.CurrentCulture.NumberFormat.Clone();
 

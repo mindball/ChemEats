@@ -28,6 +28,14 @@ public class OtherObligationConfiguration : IEntityTypeConfiguration<OtherObliga
             .HasMaxLength(OtherObligation.DescriptionMaxLength)
             .IsRequired();
 
+        builder.Property<Guid?>(o => o.IdentifierId)
+            .HasColumnType("VARCHAR(36)")
+            .IsRequired(false);
+
+        builder.Property(o => o.IdentifierValue)
+            .HasMaxLength(EmployeeObligationIdentifier.ValueMaxLength)
+            .IsRequired(false);
+
         builder.Property(o => o.Amount)
             .HasColumnType("DECIMAL(18,2)")
             .IsRequired();
@@ -70,6 +78,16 @@ public class OtherObligationConfiguration : IEntityTypeConfiguration<OtherObliga
             .HasConstraintName("FK_OtherObl_OblTypes")
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<EmployeeObligationIdentifier>()
+            .WithMany()
+            .HasForeignKey(o => o.IdentifierId)
+            .HasConstraintName("FK_OtherObl_EmpOblId")
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(o => o.IdentifierId)
+            .HasDatabaseName("IX_OtherObl_IdentifierId");
 
         builder.HasIndex(o => o.ObligationTypeId)
             .HasDatabaseName("IX_OtherObl_TypeId");

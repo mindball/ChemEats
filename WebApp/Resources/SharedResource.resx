@@ -1386,4 +1386,139 @@
   <data name="Orders by Employee" xml:space="preserve">
     <value>Orders by Employee</value>
   </data>
+  <data name="GSM Numbers" xml:space="preserve">
+    <value>GSM Numbers</value>
+  </data>
+  <data name="GSM numbers" xml:space="preserve">
+    <value>GSM numbers</value>
+  </data>
+  <data name="GSM number" xml:space="preserve">
+    <value>GSM number</value>
+  </data>
+  <data name="No expense type stores GSM numbers yet. Enable it for a type on the" xml:space="preserve">
+    <value>No expense type stores GSM numbers yet. Enable it for a type on the</value>
+  </data>
+  <data name="Find by number" xml:space="preserve">
+    <value>Find by number</value>
+  </data>
+  <data name="e.g. +359 888 123 or part of a number" xml:space="preserve">
+    <value>e.g. +359 888 123 or part of a number</value>
+  </data>
+  <data name="All types" xml:space="preserve">
+    <value>All types</value>
+  </data>
+  <data name="Show all" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="Add a number to an employee" xml:space="preserve">
+    <value>Add a number to an employee</value>
+  </data>
+  <data name="Note (optional)" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="No numbers found." xml:space="preserve">
+    <value>No numbers found.</value>
+  </data>
+  <data name="Number ({0})" xml:space="preserve">
+    <value>Number ({0})</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Open in Other Obligations" xml:space="preserve">
+    <value>Open in Other Obligations</value>
+  </data>
+  <data name="No obligations of this type yet." xml:space="preserve">
+    <value>No obligations of this type yet.</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="Failed to load the numbers. Please try again." xml:space="preserve">
+    <value>Failed to load the numbers. Please try again.</value>
+  </data>
+  <data name="Failed to load the numbers: {0}" xml:space="preserve">
+    <value>Failed to load the numbers: {0}</value>
+  </data>
+  <data name="Please enter a number." xml:space="preserve">
+    <value>Please enter a number.</value>
+  </data>
+  <data name="Note cannot be longer than {0} characters." xml:space="preserve">
+    <value>Note cannot be longer than {0} characters.</value>
+  </data>
+  <data name="Failed to add the number: {0}" xml:space="preserve">
+    <value>Failed to add the number: {0}</value>
+  </data>
+  <data name="Please try again." xml:space="preserve">
+    <value>Please try again.</value>
+  </data>
+  <data name="Number {0} added for {1}." xml:space="preserve">
+    <value>Number {0} added for {1}.</value>
+  </data>
+  <data name="Remove number {0} of {1}? Existing obligations keep the number." xml:space="preserve">
+    <value>Remove number {0} of {1}? Existing obligations keep the number.</value>
+  </data>
+  <data name="Failed to remove the number. Please try again." xml:space="preserve">
+    <value>Failed to remove the number. Please try again.</value>
+  </data>
+  <data name="Number {0} removed." xml:space="preserve">
+    <value>Number {0} removed.</value>
+  </data>
+  <data name="Failed to remove the number: {0}" xml:space="preserve">
+    <value>Failed to remove the number: {0}</value>
+  </data>
+  <data name="-- Not specified --" xml:space="preserve">
+    <value>-- Not specified --</value>
+  </data>
+  <data name="Stores GSM numbers" xml:space="preserve">
+    <value>Stores GSM numbers</value>
+  </data>
+  <data name="Failed to save the expense type. The name may already exist, or GSM numbers must be removed before turning them off." xml:space="preserve">
+    <value>Failed to save the expense type. The name may already exist, or GSM numbers must be removed before turning them off.</value>
+  </data>
+  <data name="Food for the period, after the company portion" xml:space="preserve">
+    <value>Food for the period, after the company portion</value>
+  </data>
+  <data name="Unpaid food before the start date" xml:space="preserve">
+    <value>Unpaid food before the start date</value>
+  </data>
+  <data name="Unpaid GSM fees and other non-food obligations up to the end date" xml:space="preserve">
+    <value>Unpaid GSM fees and other non-food obligations up to the end date</value>
+  </data>
+  <data name="Food" xml:space="preserve">
+    <value>Food</value>
+  </data>
+  <data name="Food (earlier)" xml:space="preserve">
+    <value>Food (earlier)</value>
+  </data>
+  <data name="GSM / other" xml:space="preserve">
+    <value>GSM / other</value>
+  </data>
+  <data name="Pay food" xml:space="preserve">
+    <value>Pay food</value>
+  </data>
+  <data name="Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid." xml:space="preserve">
+    <value>Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid.</value>
+  </data>
+  <data name="GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page." xml:space="preserve">
+    <value>GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page.</value>
+  </data>
+  <data name="Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date." xml:space="preserve">
+    <value>Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date.</value>
+  </data>
+  <data name="Add fee" xml:space="preserve">
+    <value>Add fee</value>
+  </data>
+  <data name="Fee" xml:space="preserve">
+    <value>Fee</value>
+  </data>
+  <data name="Failed to save the obligation. Please try again." xml:space="preserve">
+    <value>Failed to save the obligation. Please try again.</value>
+  </data>
+  <data name="{0} ({1}) added for {2}, number {3}." xml:space="preserve">
+    <value>{0} ({1}) added for {2}, number {3}.</value>
+  </data>
 </root>
