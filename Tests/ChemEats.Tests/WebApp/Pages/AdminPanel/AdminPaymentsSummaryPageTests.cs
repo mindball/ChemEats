@@ -93,9 +93,9 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
         {
             IElement row = component.Find("tbody tr");
             List<string> cells = row.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()).ToList();
-            Assert.Contains("(2)", cells[5]);
-            Assert.Equal("—", cells[6]);
-            Assert.Contains("12", cells[7]);
+            Assert.Contains("(2)", cells[3]);
+            Assert.Equal("—", cells[4]);
+            Assert.Contains("12", cells[5]);
         });
     }
 
@@ -121,7 +121,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
             Assert.Equal("/admin/payments/obligations?userId=u1&endDate=2026-09-30", link.GetAttribute("href"));
 
             List<string> cells = component.Find("tbody tr").QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()).ToList();
-            Assert.Contains("32", cells[7]);
+            Assert.Contains("32", cells[5]);
         });
     }
 

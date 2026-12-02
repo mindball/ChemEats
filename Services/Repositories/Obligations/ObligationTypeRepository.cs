@@ -53,7 +53,7 @@ public class ObligationTypeRepository : IObligationTypeRepository
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<bool> RenameAsync(Guid id, string name, CancellationToken cancellationToken = default)
+    public async Task<bool> RenameAsync(Guid id, string name, ObligationIdentifierKind identifierKind, CancellationToken cancellationToken = default)
     {
         ObligationType? obligationType = await _dbContext.ObligationTypes
             .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
@@ -62,6 +62,10 @@ public class ObligationTypeRepository : IObligationTypeRepository
             return false;
 
         obligationType.Rename(name);
+
+        if (obligationType.IdentifierKind != identifierKind)
+            obligationType.ChangeIdentifierKind(identifierKind);
+
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }

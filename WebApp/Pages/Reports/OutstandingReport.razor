@@ -55,11 +55,9 @@ else if (Summaries is not null)
                         <th class="col-index">№</th>
                         <th>@L["Employee"]</th>
                         <th class="text-end">@L["Unpaid Orders"]</th>
-                        <th class="text-end">@L["Gross"]</th>
-                        <th class="text-end">@L["Company Portion"]</th>
-                        <th class="text-end">@L["Balance Owed"]</th>
-                        <th class="text-end">@L["Earlier"]</th>
-                        <th class="text-end">@L["Other"]</th>
+                        <th class="text-end">@L["Food"]</th>
+                        <th class="text-end">@L["Food (earlier)"]</th>
+                        <th class="text-end">@L["GSM / other"]</th>
                         <th class="text-end">@L["Total Due"]</th>
                     </tr>
                 </thead>
@@ -71,8 +69,6 @@ else if (Summaries is not null)
                             <td class="col-index">@(i + 1)</td>
                             <td>@summary.EmployeeName</td>
                             <td class="text-end">@summary.UnpaidCount</td>
-                            <td class="text-end">@summary.GrossAmount.ToString("0.00 €")</td>
-                            <td class="text-end">@summary.PortionAmount.ToString("0.00 €")</td>
                             <td class="text-end">@summary.NetAmount.ToString("0.00 €")</td>
                             <td class="text-end">@summary.EarlierNetAmount.ToString("0.00 €")</td>
                             <td class="text-end">@summary.OtherAmount.ToString("0.00 €")</td>
@@ -84,8 +80,6 @@ else if (Summaries is not null)
                     <tr class="report-total-row">
                         <td colspan="2">@L["Grand Total"]</td>
                         <td class="text-end">@TotalUnpaidCount</td>
-                        <td class="text-end">@TotalGrossAmount.ToString("0.00 €")</td>
-                        <td class="text-end">@TotalPortionAmount.ToString("0.00 €")</td>
                         <td class="text-end">@TotalNetAmount.ToString("0.00 €")</td>
                         <td class="text-end">@TotalEarlierNetAmount.ToString("0.00 €")</td>
                         <td class="text-end">@TotalOtherAmount.ToString("0.00 €")</td>
@@ -104,7 +98,7 @@ else if (Summaries is not null)
 
         <p class="report-note">
             @L["Only completed orders (finalized menus) are counted; paid, pending, cancelled and deleted orders are excluded. The company portion is applied once per employee per day at payment; unpaid days show the expected portion."]
-            @L["Earlier is unpaid orders before the start date. Other is unpaid non-food obligations up to the end date."]
+            @L["Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date."]
         </p>
 
         <footer class="report-footer">

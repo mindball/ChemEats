@@ -42,6 +42,8 @@ public class OtherObligationRepository : IOtherObligationRepository
                 EmployeeName = user.FullName,
                 ObligationTypeId = o.ObligationTypeId,
                 Description = o.Description,
+                IdentifierId = o.IdentifierId,
+                IdentifierValue = o.IdentifierValue,
                 Amount = o.Amount,
                 Date = o.Date,
                 CreatedAt = o.CreatedAt,
@@ -83,7 +85,9 @@ public class OtherObligationRepository : IOtherObligationRepository
             x.CreatedByName,
             x.PaymentStatus,
             x.PaidOn,
-            x.PaidByName));
+            x.PaidByName,
+            x.IdentifierId,
+            x.IdentifierValue));
 
     #endregion
 
@@ -115,6 +119,7 @@ public class OtherObligationRepository : IOtherObligationRepository
         ObligationType obligationType,
         decimal amount,
         DateTime date,
+        EmployeeObligationIdentifier? identifier = null,
         CancellationToken cancellationToken = default)
     {
         OtherObligation? obligation = await _dbContext.OtherObligations
@@ -123,7 +128,7 @@ public class OtherObligationRepository : IOtherObligationRepository
         if (obligation is null)
             return false;
 
-        obligation.Update(obligationType, amount, date);
+        obligation.Update(obligationType, amount, date, identifier);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }
@@ -256,6 +261,8 @@ public class OtherObligationRepository : IOtherObligationRepository
         public string EmployeeName { get; init; } = string.Empty;
         public Guid? ObligationTypeId { get; init; }
         public string Description { get; init; } = string.Empty;
+        public Guid? IdentifierId { get; init; }
+        public string? IdentifierValue { get; init; }
         public decimal Amount { get; init; }
         public DateTime Date { get; init; }
         public DateTime CreatedAt { get; init; }

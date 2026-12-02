@@ -16,6 +16,12 @@ public class OtherObligation
 
     // Snapshot of the expense type name at creation/update time, so renaming a type does not rewrite history.
     public string Description { get; private set; } = null!;
+
+    // Optional employee identifier the charge is for (e.g. which GSM number); the value is a snapshot,
+    // so deleting the identifier later does not lose it.
+    public Guid? IdentifierId { get; private set; }
+    public string? IdentifierValue { get; private set; }
+
     public decimal Amount { get; private set; }
     public DateTime Date { get; private set; }
 
@@ -38,7 +44,8 @@ public class OtherObligation
         decimal amount,
         DateTime date,
         DateTime createdAt,
-        string createdByUserId)
+        string createdByUserId,
+        EmployeeObligationIdentifier? identifier)
     {
         Id = id;
         UserId = userId;
@@ -49,6 +56,8 @@ public class OtherObligation
         CreatedAt = createdAt;
         CreatedByUserId = createdByUserId;
         PaymentStatus = PaymentStatus.Unpaid;
+        IdentifierId = identifier?.Id;
+        IdentifierValue = identifier?.Value;
     }
 
     public static OtherObligation Create(
@@ -57,7 +66,8 @@ public class OtherObligation
         decimal amount,
         DateTime date,
         DateTime createdAt,
-        string createdByUserId)
+        string createdByUserId,
+        EmployeeObligationIdentifier? identifier = null)
     {
         if (string.IsNullOrWhiteSpace(userId))
             throw new DomainException("User ID is required to create an obligation.");
@@ -67,6 +77,7 @@ public class OtherObligation
 
         string description = ValidateType(obligationType);
         ValidateAmount(amount);
+        ValidateIdentifier(identifier, userId, obligationType);
 
         return new OtherObligation(
             Guid.NewGuid(),
@@ -76,10 +87,11 @@ public class OtherObligation
             amount,
             date.Date,
             createdAt,
-            createdByUserId);
+            createdByUserId,
+            identifier);
     }
 
-    public void Update(ObligationType obligationType, decimal amount, DateTime date)
+    public void Update(ObligationType obligationType, decimal amount, DateTime date, EmployeeObligationIdentifier? identifier = null)
     {
         if (IsDeleted)
             throw new DomainException("Deleted obligations cannot be changed.");
@@ -89,11 +101,20 @@ public class OtherObligation
 
         string description = ValidateType(obligationType);
         ValidateAmount(amount);
+        ValidateIdentifier(identifier, UserId, obligationType);
 
         ObligationTypeId = obligationType.Id;
+        IdentifierId = identifier?.Id;
+        IdentifierValue = identifier?.Value;
         Description = description;
         Amount = amount;
         Date = date.Date;
+    }
+
+    // Called when the identifier is deleted; the value snapshot stays, even on paid obligations.
+    public void DetachIdentifier()
+    {
+        IdentifierId = null;
     }
 
     public void MarkAsPaid(DateTime paidOn, string paidByUserId)
@@ -132,6 +153,18 @@ public class OtherObligation
             throw new DomainException("Deleted expense types cannot be used.");
 
         return obligationType.Name;
+    }
+
+    private static void ValidateIdentifier(EmployeeObligationIdentifier? identifier, string userId, ObligationType obligationType)
+    {
+        if (identifier is null)
+            return;
+
+        if (identifier.UserId != userId)
+            throw new DomainException("The identifier belongs to another employee.");
+
+        if (identifier.ObligationTypeId != obligationType.Id)
+            throw new DomainException("The identifier belongs to another expense type.");
     }
 
     private static void ValidateAmount(decimal amount)

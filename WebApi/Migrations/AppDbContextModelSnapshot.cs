@@ -21,6 +21,43 @@ namespace WebApi.Migrations
                 .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 31);
 
+            modelBuilder.Entity("Domain.Entities.EmployeeObligationIdentifier", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("VARCHAR(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(100)
+                        .HasColumnType("VARCHAR(100)");
+
+                    b.Property<string>("ObligationTypeId")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(36)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(256)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("VARCHAR(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_EmpOblId_UserId");
+
+                    b.HasIndex("ObligationTypeId", "Value")
+                        .IsUnique()
+                        .HasDatabaseName("UX_EmpOblId_TypeValue");
+
+                    b.ToTable("EmployeeOblIdentifiers", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Meal", b =>
                 {
                     b.Property<string>("Id")
@@ -171,6 +208,11 @@ namespace WebApi.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("VARCHAR(36)");
 
+                    b.Property<int>("IdentifierKind")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("BOOLEAN");
 
@@ -211,6 +253,13 @@ namespace WebApi.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("VARCHAR(300)");
 
+                    b.Property<string>("IdentifierId")
+                        .HasColumnType("VARCHAR(36)");
+
+                    b.Property<string>("IdentifierValue")
+                        .HasMaxLength(50)
+                        .HasColumnType("VARCHAR(50)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("BOOLEAN");
 
@@ -236,6 +285,9 @@ namespace WebApi.Migrations
 
                     b.HasIndex("Date")
                         .HasDatabaseName("IX_OtherObl_Date");
+
+                    b.HasIndex("IdentifierId")
+                        .HasDatabaseName("IX_OtherObl_IdentifierId");
 
                     b.HasIndex("ObligationTypeId")
                         .HasDatabaseName("IX_OtherObl_TypeId");
@@ -506,6 +558,23 @@ namespace WebApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.EmployeeObligationIdentifier", b =>
+                {
+                    b.HasOne("Domain.Entities.ObligationType", null)
+                        .WithMany()
+                        .HasForeignKey("ObligationTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_EmpOblId_OblTypes");
+
+                    b.HasOne("Domain.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EmpOblId_Users");
+                });
+
             modelBuilder.Entity("Domain.Entities.Meal", b =>
                 {
                     b.HasOne("Domain.Entities.Menu", "Menu")
@@ -587,6 +656,12 @@ namespace WebApi.Migrations
 
             modelBuilder.Entity("Domain.Entities.OtherObligation", b =>
                 {
+                    b.HasOne("Domain.Entities.EmployeeObligationIdentifier", null)
+                        .WithMany()
+                        .HasForeignKey("IdentifierId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("FK_OtherObl_EmpOblId");
+
                     b.HasOne("Domain.Entities.ObligationType", null)
                         .WithMany()
                         .HasForeignKey("ObligationTypeId")

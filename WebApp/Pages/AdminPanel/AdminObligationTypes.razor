@@ -19,6 +19,9 @@
             <li class="nav-item">
                 <a class="nav-link active" aria-current="page" href="admin/payments/obligation-types"><i class="bi bi-tags me-1"></i>@L["Expense Types"]</a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="admin/payments/identifiers"><i class="bi bi-phone me-1"></i>@L["GSM Numbers"]</a>
+            </li>
         </ul>
     </div>
 
@@ -42,9 +45,15 @@
         <div class="card-body">
             <h6 class="card-title mb-3"><i class="bi bi-plus-circle me-2"></i>@L["New expense type"]</h6>
             <div class="row g-2">
-                <div class="col-md-8">
+                <div class="col-md-6">
                     <input id="newObligationTypeName" type="text" class="form-control" maxlength="@NameMaxLength"
                            placeholder="@L["e.g. Printer toner"]" @bind="NewName" />
+                </div>
+                <div class="col-md-2 d-flex align-items-center">
+                    <div class="form-check">
+                        <input id="newStoresGsm" class="form-check-input" type="checkbox" @bind="NewStoresGsmNumbers" />
+                        <label class="form-check-label" for="newStoresGsm">@L["Stores GSM numbers"]</label>
+                    </div>
                 </div>
                 <div class="col-md-2">
                     <button class="btn btn-primary w-100 add-obligation-type-button" @onclick="AddAsync" disabled="@IsProcessing">
@@ -91,10 +100,18 @@
                                         @if (isEditing)
                                         {
                                             <input type="text" class="form-control form-control-sm" maxlength="@NameMaxLength" @bind="EditingName" />
+                                            <div class="form-check mt-1">
+                                                <input id="editStoresGsm" class="form-check-input" type="checkbox" @bind="EditingStoresGsmNumbers" />
+                                                <label class="form-check-label small" for="editStoresGsm">@L["Stores GSM numbers"]</label>
+                                            </div>
                                         }
                                         else
                                         {
                                             <span class="fw-semibold">@type.Name</span>
+                                            @if (type.IdentifierKind == Shared.Common.Enums.ObligationIdentifierKindDto.GsmNumber)
+                                            {
+                                                <a class="badge bg-info text-dark ms-2 text-decoration-none" href="admin/payments/identifiers"><i class="bi bi-phone me-1"></i>@L["GSM numbers"]</a>
+                                            }
                                         }
                                     </td>
                                     <td class="text-end text-nowrap">

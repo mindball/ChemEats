@@ -118,6 +118,26 @@ public static class ApiRoutes
         public static string ById(Guid obligationTypeId) => $"{Base}/{obligationTypeId}";
     }
 
+    public static class AdminObligationIdentifiers
+    {
+        public const string Base = "api/admin/obligation-identifiers";
+
+        // Route templates (used by WebApi endpoint mapping)
+        public const string ByIdRoute = "{identifierId:guid}";
+
+        // URL builders (used by WebApp HTTP client)
+        public static string ById(Guid identifierId) => $"{Base}/{identifierId}";
+
+        public static string List(Guid? obligationTypeId = null, string? userId = null, string? search = null)
+        {
+            List<string> query = [];
+            if (obligationTypeId.HasValue) query.Add($"obligationTypeId={obligationTypeId.Value}");
+            if (!string.IsNullOrWhiteSpace(userId)) query.Add($"userId={Uri.EscapeDataString(userId)}");
+            if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search.Trim())}");
+            return query.Count > 0 ? $"{Base}?{string.Join("&", query)}" : Base;
+        }
+    }
+
     private static string DateRangeQuery(DateTime? startDate, DateTime? endDate)
     {
         List<string> query = [];

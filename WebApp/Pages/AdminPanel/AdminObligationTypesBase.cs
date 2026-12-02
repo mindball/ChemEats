@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Shared.Common.Enums;
 using Shared.DTOs.Obligations;
 using WebApp.Services.Obligations;
 using WebApp.Infrastructure.Localization;
@@ -22,10 +23,15 @@ public class AdminObligationTypesBase : LocalizedComponentBase
     protected string? SuccessMessage { get; set; }
 
     protected string? NewName { get; set; }
+    protected bool NewStoresGsmNumbers { get; set; }
 
     // Inline rename; EditingId is null when no row is being renamed.
     protected Guid? EditingId { get; private set; }
     protected string? EditingName { get; set; }
+    protected bool EditingStoresGsmNumbers { get; set; }
+
+    protected static ObligationIdentifierKindDto ToKind(bool storesGsmNumbers) =>
+        storesGsmNumbers ? ObligationIdentifierKindDto.GsmNumber : ObligationIdentifierKindDto.None;
 
     protected override async Task OnInitializedAsync()
     {
@@ -71,7 +77,7 @@ public class AdminObligationTypesBase : LocalizedComponentBase
 
         try
         {
-            ObligationTypeDto? created = await ObligationTypeDataService.CreateObligationTypeAsync(NewName!.Trim());
+            ObligationTypeDto? created = await ObligationTypeDataService.CreateObligationTypeAsync(NewName!.Trim(), ToKind(NewStoresGsmNumbers));
             if (created is null)
             {
                 ErrorMessage = L["Failed to add the expense type. The name may already exist."];
@@ -80,6 +86,7 @@ public class AdminObligationTypesBase : LocalizedComponentBase
 
             SuccessMessage = L["Expense type \"{0}\" added.", created.Name];
             NewName = null;
+            NewStoresGsmNumbers = false;
             await LoadTypesAsync();
         }
         catch (Exception ex)
@@ -96,6 +103,7 @@ public class AdminObligationTypesBase : LocalizedComponentBase
     {
         EditingId = obligationType.Id;
         EditingName = obligationType.Name;
+        EditingStoresGsmNumbers = obligationType.IdentifierKind == ObligationIdentifierKindDto.GsmNumber;
     }
 
     protected void CancelRename()
@@ -122,10 +130,10 @@ public class AdminObligationTypesBase : LocalizedComponentBase
 
         try
         {
-            ObligationTypeDto? renamed = await ObligationTypeDataService.RenameObligationTypeAsync(EditingId.Value, EditingName!.Trim());
+            ObligationTypeDto? renamed = await ObligationTypeDataService.RenameObligationTypeAsync(EditingId.Value, EditingName!.Trim(), ToKind(EditingStoresGsmNumbers));
             if (renamed is null)
             {
-                ErrorMessage = L["Failed to rename the expense type. The name may already exist."];
+                ErrorMessage = L["Failed to save the expense type. The name may already exist, or GSM numbers must be removed before turning them off."];
                 return;
             }
 

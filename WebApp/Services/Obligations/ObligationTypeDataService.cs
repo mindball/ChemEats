@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Shared;
+using Shared.Common.Enums;
 using Shared.DTOs.Obligations;
 
 namespace WebApp.Services.Obligations;
@@ -23,11 +24,11 @@ public class ObligationTypeDataService : IObligationTypeDataService
         return await response.Content.ReadFromJsonAsync<List<ObligationTypeDto>>() ?? [];
     }
 
-    public async Task<ObligationTypeDto?> CreateObligationTypeAsync(string name)
+    public async Task<ObligationTypeDto?> CreateObligationTypeAsync(string name, ObligationIdentifierKindDto identifierKind)
     {
         HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
             ApiRoutes.AdminObligationTypes.Base,
-            new SaveObligationTypeDto(name));
+            new SaveObligationTypeDto(name, identifierKind));
 
         if (!response.IsSuccessStatusCode)
             return null;
@@ -35,11 +36,11 @@ public class ObligationTypeDataService : IObligationTypeDataService
         return await response.Content.ReadFromJsonAsync<ObligationTypeDto>();
     }
 
-    public async Task<ObligationTypeDto?> RenameObligationTypeAsync(Guid obligationTypeId, string name)
+    public async Task<ObligationTypeDto?> RenameObligationTypeAsync(Guid obligationTypeId, string name, ObligationIdentifierKindDto identifierKind)
     {
         HttpResponseMessage response = await _httpClient.PutAsJsonAsync(
             ApiRoutes.AdminObligationTypes.ById(obligationTypeId),
-            new SaveObligationTypeDto(name));
+            new SaveObligationTypeDto(name, identifierKind));
 
         if (!response.IsSuccessStatusCode)
             return null;

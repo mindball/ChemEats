@@ -54,6 +54,16 @@ internal static class TestDataFactory
         return ObligationType.Create(name);
     }
 
+    public static ObligationType CreateGsmObligationType(string name = "GSM fee")
+    {
+        return ObligationType.Create(name, ObligationIdentifierKind.GsmNumber);
+    }
+
+    public static EmployeeObligationIdentifier CreateGsmNumber(string userId, ObligationType obligationType, string number = "0888123456", string? label = null)
+    {
+        return EmployeeObligationIdentifier.Create(userId, obligationType, number, label, DateTime.Now);
+    }
+
     public static OtherObligation CreateObligation(
         string userId,
         ObligationType obligationType,

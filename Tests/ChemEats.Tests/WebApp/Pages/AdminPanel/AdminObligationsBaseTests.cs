@@ -287,6 +287,7 @@ public class AdminObligationsBaseTests
             Mock<IObligationTypeDataService> typeServiceMock = new();
             typeServiceMock.Setup(service => service.GetObligationTypesAsync()).ReturnsAsync([Keyboard, Toner]);
             ObligationTypeDataService = typeServiceMock.Object;
+            IdentifierDataService = new Mock<IObligationIdentifierDataService>().Object;
 
             Mock<IJSRuntime> jsRuntimeMock = new();
             jsRuntimeMock.Setup(runtime => runtime.InvokeAsync<bool>("confirm", It.IsAny<object?[]?>()))

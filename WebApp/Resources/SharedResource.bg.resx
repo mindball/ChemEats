@@ -1386,4 +1386,139 @@
   <data name="Orders by Employee" xml:space="preserve">
     <value>Поръчки по служители</value>
   </data>
+  <data name="GSM Numbers" xml:space="preserve">
+    <value>GSM номера</value>
+  </data>
+  <data name="GSM numbers" xml:space="preserve">
+    <value>GSM номера</value>
+  </data>
+  <data name="GSM number" xml:space="preserve">
+    <value>GSM номер</value>
+  </data>
+  <data name="No expense type stores GSM numbers yet. Enable it for a type on the" xml:space="preserve">
+    <value>Все още няма вид разход с GSM номера. Включете го за вид разход в раздел</value>
+  </data>
+  <data name="Find by number" xml:space="preserve">
+    <value>Търсене по номер</value>
+  </data>
+  <data name="e.g. +359 888 123 or part of a number" xml:space="preserve">
+    <value>напр. +359 888 123 или част от номер</value>
+  </data>
+  <data name="All types" xml:space="preserve">
+    <value>Всички видове</value>
+  </data>
+  <data name="Show all" xml:space="preserve">
+    <value>Покажи всички</value>
+  </data>
+  <data name="Add a number to an employee" xml:space="preserve">
+    <value>Добавяне на номер към служител</value>
+  </data>
+  <data name="Note (optional)" xml:space="preserve">
+    <value>Бележка (по избор)</value>
+  </data>
+  <data name="No numbers found." xml:space="preserve">
+    <value>Няма намерени номера.</value>
+  </data>
+  <data name="Number ({0})" xml:space="preserve">
+    <value>Номер ({0})</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Бележка</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Премахни</value>
+  </data>
+  <data name="Open in Other Obligations" xml:space="preserve">
+    <value>Отвори в Други задължения</value>
+  </data>
+  <data name="No obligations of this type yet." xml:space="preserve">
+    <value>Все още няма задължения от този вид.</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Номер</value>
+  </data>
+  <data name="Failed to load the numbers. Please try again." xml:space="preserve">
+    <value>Неуспешно зареждане на номерата. Опитайте отново.</value>
+  </data>
+  <data name="Failed to load the numbers: {0}" xml:space="preserve">
+    <value>Неуспешно зареждане на номерата: {0}</value>
+  </data>
+  <data name="Please enter a number." xml:space="preserve">
+    <value>Моля, въведете номер.</value>
+  </data>
+  <data name="Note cannot be longer than {0} characters." xml:space="preserve">
+    <value>Бележката не може да е по-дълга от {0} символа.</value>
+  </data>
+  <data name="Failed to add the number: {0}" xml:space="preserve">
+    <value>Неуспешно добавяне на номера: {0}</value>
+  </data>
+  <data name="Please try again." xml:space="preserve">
+    <value>Опитайте отново.</value>
+  </data>
+  <data name="Number {0} added for {1}." xml:space="preserve">
+    <value>Номер {0} е добавен за {1}.</value>
+  </data>
+  <data name="Remove number {0} of {1}? Existing obligations keep the number." xml:space="preserve">
+    <value>Да се премахне ли номер {0} на {1}? Съществуващите задължения запазват номера.</value>
+  </data>
+  <data name="Failed to remove the number. Please try again." xml:space="preserve">
+    <value>Неуспешно премахване на номера. Опитайте отново.</value>
+  </data>
+  <data name="Number {0} removed." xml:space="preserve">
+    <value>Номер {0} е премахнат.</value>
+  </data>
+  <data name="Failed to remove the number: {0}" xml:space="preserve">
+    <value>Неуспешно премахване на номера: {0}</value>
+  </data>
+  <data name="-- Not specified --" xml:space="preserve">
+    <value>-- Не е посочен --</value>
+  </data>
+  <data name="Stores GSM numbers" xml:space="preserve">
+    <value>Пази GSM номера</value>
+  </data>
+  <data name="Failed to save the expense type. The name may already exist, or GSM numbers must be removed before turning them off." xml:space="preserve">
+    <value>Неуспешно записване на вида разход. Името може вече да съществува или първо трябва да премахнете GSM номерата му.</value>
+  </data>
+  <data name="Food for the period, after the company portion" xml:space="preserve">
+    <value>Храна за периода след фирмената дотация</value>
+  </data>
+  <data name="Unpaid food before the start date" xml:space="preserve">
+    <value>Неплатена храна преди началната дата</value>
+  </data>
+  <data name="Unpaid GSM fees and other non-food obligations up to the end date" xml:space="preserve">
+    <value>Неплатени GSM такси и други задължения до крайната дата</value>
+  </data>
+  <data name="Food" xml:space="preserve">
+    <value>Храна</value>
+  </data>
+  <data name="Food (earlier)" xml:space="preserve">
+    <value>Храна (преди периода)</value>
+  </data>
+  <data name="GSM / other" xml:space="preserve">
+    <value>GSM / други</value>
+  </data>
+  <data name="Pay food" xml:space="preserve">
+    <value>Плати храната</value>
+  </data>
+  <data name="Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid." xml:space="preserve">
+    <value>„Храна (преди периода)“ е неплатената храна преди началната дата. „Плати храната“ урежда само храната до крайната дата; GSM таксите остават неплатени.</value>
+  </data>
+  <data name="GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page." xml:space="preserve">
+    <value>„GSM / други“ са неплатените GSM такси и други задължения до крайната дата; плащат се отделно от страницата „Други задължения“.</value>
+  </data>
+  <data name="Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date." xml:space="preserve">
+    <value>„Храна“ е храната за периода след фирмената дотация; „Храна (преди периода)“ е неплатената храна преди началната дата. „GSM / други“ са неплатените GSM такси и други задължения до крайната дата.</value>
+  </data>
+  <data name="Add fee" xml:space="preserve">
+    <value>Въведи такса</value>
+  </data>
+  <data name="Fee" xml:space="preserve">
+    <value>Такса</value>
+  </data>
+  <data name="Failed to save the obligation. Please try again." xml:space="preserve">
+    <value>Неуспешно записване на задължението. Опитайте отново.</value>
+  </data>
+  <data name="{0} ({1}) added for {2}, number {3}." xml:space="preserve">
+    <value>{0} ({1}) е добавена за {2}, номер {3}.</value>
+  </data>
 </root>
