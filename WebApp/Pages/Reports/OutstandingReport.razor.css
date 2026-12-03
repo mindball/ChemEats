@@ -103,6 +103,15 @@
     width: 30px;
 }
 
+/* Left blank so the employee can sign on the printed sheet after paying. */
+.report-table .col-signature {
+    width: 35mm;
+}
+
+.report-table tbody td {
+    height: 10mm;
+}
+
 .report-total-row td {
     background-color: #EEEEEE;
     font-weight: 700;

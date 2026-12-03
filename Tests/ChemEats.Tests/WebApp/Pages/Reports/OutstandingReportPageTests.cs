@@ -42,8 +42,8 @@ public class OutstandingReportPageTests : LocalizedTestContext
             .ToList();
         Assert.Equal(
         [
-            $"1|Иван Петров|3|{24m:0.00 €}|{0m:0.00 €}|{0m:0.00 €}|{24m:0.00 €}",
-            $"2|Мария Иванова|1|{6m:0.00 €}|{0m:0.00 €}|{0m:0.00 €}|{6m:0.00 €}"
+            $"1|Иван Петров|3|{24m:0.00 €}|{0m:0.00 €}|{0m:0.00 €}|{24m:0.00 €}|",
+            $"2|Мария Иванова|1|{6m:0.00 €}|{0m:0.00 €}|{0m:0.00 €}|{6m:0.00 €}|"
         ], rows);
 
         IElement totalRow = component.Find("table.report-table tfoot tr");
@@ -67,10 +67,27 @@ public class OutstandingReportPageTests : LocalizedTestContext
             .ToList();
         Assert.Equal(
         [
-            $"1|Иван Петров|2|{14m:0.00 €}|{4m:0.00 €}|{15.5m:0.00 €}|{33.5m:0.00 €}",
-            $"2|Мария Иванова|0|{0m:0.00 €}|{0m:0.00 €}|{8m:0.00 €}|{8m:0.00 €}"
+            $"1|Иван Петров|2|{14m:0.00 €}|{4m:0.00 €}|{15.5m:0.00 €}|{33.5m:0.00 €}|",
+            $"2|Мария Иванова|0|{0m:0.00 €}|{0m:0.00 €}|{8m:0.00 €}|{8m:0.00 €}|"
         ], rows);
         Assert.Contains(41.5m.ToString("0.00 €"), component.Find(".report-total-amount").TextContent);
+    }
+
+    [Fact]
+    public void OutstandingReport_WhenSummariesLoaded_ShouldRenderEmptySignatureCellForEveryEmployee()
+    {
+        _orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(StartDate, EndDate))
+            .ReturnsAsync([
+                new EmployeeOutstandingSummaryDto("u1", "Иван Петров", 3, 30m, 6m, 24m),
+                new EmployeeOutstandingSummaryDto("u2", "Мария Иванова", 1, 9m, 3m, 6m)
+            ]);
+
+        IRenderedComponent<OutstandingReport> component = RenderReport(StartDate, EndDate);
+
+        Assert.Equal("Signature", component.Find("table.report-table thead th:last-child").TextContent.Trim());
+        IReadOnlyList<IElement> signatureCells = component.FindAll("table.report-table tbody td.col-signature");
+        Assert.Equal(2, signatureCells.Count);
+        Assert.All(signatureCells, cell => Assert.Empty(cell.TextContent.Trim()));
     }
 
     [Fact]

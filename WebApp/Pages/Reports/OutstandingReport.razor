@@ -59,6 +59,7 @@ else if (Summaries is not null)
                         <th class="text-end">@L["Food (earlier)"]</th>
                         <th class="text-end">@L["GSM / other"]</th>
                         <th class="text-end">@L["Total Due"]</th>
+                        <th class="col-signature">@L["Signature"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -73,6 +74,7 @@ else if (Summaries is not null)
                             <td class="text-end">@summary.EarlierNetAmount.ToString("0.00 €")</td>
                             <td class="text-end">@summary.OtherAmount.ToString("0.00 €")</td>
                             <td class="text-end">@TotalDue(summary).ToString("0.00 €")</td>
+                            <td class="col-signature"></td>
                         </tr>
                     }
                 </tbody>
@@ -84,6 +86,7 @@ else if (Summaries is not null)
                         <td class="text-end">@TotalEarlierNetAmount.ToString("0.00 €")</td>
                         <td class="text-end">@TotalOtherAmount.ToString("0.00 €")</td>
                         <td class="text-end">@GrandTotalDue.ToString("0.00 €")</td>
+                        <td class="col-signature"></td>
                     </tr>
                 </tfoot>
             </table>
