@@ -3,6 +3,7 @@ using ChemEats.Tests.TestInfrastructure;
 using Microsoft.JSInterop;
 using Moq;
 using Shared.Common.Enums;
+using Shared.DTOs.Employees;
 using Shared.DTOs.Orders;
 using WebApp.Pages.AdminPanel;
 using WebApp.Services.Employees;
@@ -160,10 +161,52 @@ public class AdminPaymentsBaseTests
         Assert.Equal("No unpaid orders.", harness.SuccessMessagePublic);
     }
 
+    [Theory]
+    [InlineData("Petar", "u2")]
+    [InlineData("nobody", "")]
+    [InlineData("", "u1")]
+    public async Task SyncSelectionWithFilter_WhenSearchTermChanges_ShouldFollowVisibleEmployees(string searchTerm, string expectedUserId)
+    {
+        AdminPaymentsBaseTestHarness harness = CreateHarness();
+        await harness.InitializeAsyncPublic();
+
+        harness.FilterPublic(searchTerm);
+
+        Assert.Equal(expectedUserId, harness.SelectedUserIdPublic);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Payment_WhenFilterChangedAfterSearch_ShouldPayTheLoadedEmployee(bool payAll)
+    {
+        SetupOrders([CreateItem(10m)]);
+        SetupOutstanding(new EmployeeOutstandingSummaryDto("u1", "Anna", 1, 10m, 0m, 10m));
+        _orderDataServiceMock.Setup(service => service.PayAllUnpaidAsync(new PayAllUnpaidRequestDto("u1", EndDate)))
+            .ReturnsAsync(new OrderPayResponseDto(1, 10m));
+        _orderDataServiceMock.Setup(service => service.OrderMarkAsPaidAsync(It.Is<OrderPayRequestDto>(request => request.UserId == "u1")))
+            .ReturnsAsync(new OrderPayResponseDto(1, 10m));
+        _jsRuntimeMock.Setup(js => js.InvokeAsync<bool>("confirm", It.IsAny<object?[]>())).ReturnsAsync(true);
+        AdminPaymentsBaseTestHarness harness = CreateHarness();
+        await harness.InitializeAsyncPublic();
+        harness.SetSearch("u1", StartDate, EndDate);
+        await harness.SearchOrdersAsyncPublic();
+        harness.SelectAllPublic();
+
+        harness.FilterPublic("Petar");
+        await (payAll ? harness.PayAllUnpaidAsyncPublic() : harness.MarkSelectedAsPaidAsyncPublic());
+
+        Assert.StartsWith("Successfully marked 1 orders as paid.", harness.SuccessMessagePublic);
+        _orderDataServiceMock.Verify(service => service.GetOrdersByUserForPeriodAsync("u1", StartDate, EndDate), Times.Exactly(2));
+    }
+
     private AdminPaymentsBaseTestHarness CreateHarness(decimal companyPortion = 0m)
     {
         Mock<IEmployeeDataService> employeeDataServiceMock = new();
-        employeeDataServiceMock.Setup(service => service.GetAllEmployeesAsync()).ReturnsAsync([]);
+        employeeDataServiceMock.Setup(service => service.GetAllEmployeesAsync()).ReturnsAsync([
+            new EmployeeDto("u1", "Anna", string.Empty, "AA"),
+            new EmployeeDto("u2", "Petar", string.Empty, "PP")
+        ]);
 
         Mock<ISettingsDataService> settingsDataServiceMock = new();
         settingsDataServiceMock.Setup(service => service.GetCompanyPortionAsync()).ReturnsAsync(companyPortion);
@@ -242,6 +285,15 @@ public class AdminPaymentsBaseTests
         public Task InitializeAsyncPublic() => OnInitializedAsync();
         public Task SearchOrdersAsyncPublic() => SearchOrdersAsync();
         public Task PayAllUnpaidAsyncPublic() => PayAllUnpaidAsync();
+        public Task MarkSelectedAsPaidAsyncPublic() => MarkSelectedAsPaidAsync();
+        public string? SelectedUserIdPublic => SelectedUserId;
+
+        public void FilterPublic(string searchTerm)
+        {
+            SearchTerm = searchTerm;
+            SyncSelectionWithFilter();
+        }
+
         public void SelectAllPublic() => SelectAll();
 
         public void SetAllDates(bool allDates) => AllDates = allDates;

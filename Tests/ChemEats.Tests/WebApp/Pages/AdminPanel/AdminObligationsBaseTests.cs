@@ -3,6 +3,7 @@ using ChemEats.Tests.TestInfrastructure;
 using Microsoft.JSInterop;
 using Moq;
 using Shared.Common.Enums;
+using Shared.DTOs.Employees;
 using Shared.DTOs.Obligations;
 using WebApp.Pages.AdminPanel;
 using WebApp.Services.Employees;
@@ -259,12 +260,50 @@ public class AdminObligationsBaseTests
         obligationServiceMock.VerifyAll();
     }
 
+    [Theory]
+    [InlineData("Petar", "u2")]
+    [InlineData("nobody", "")]
+    [InlineData("i", "")]
+    [InlineData("", "u1")]
+    public void SyncSelectionWithFilter_WhenSearchTermChanges_ShouldFollowVisibleEmployees(string searchTerm, string expectedUserId)
+    {
+        AdminObligationsBaseTestHarness harness = new(new Mock<IObligationDataService>().Object);
+        harness.Select("u1", StartDate, EndDate);
+
+        harness.FilterPublic(searchTerm);
+
+        Assert.Equal(expectedUserId, harness.SelectedUserIdPublic);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WhenFilterChangedAfterSearch_ShouldReloadTheLoadedEmployee()
+    {
+        Mock<IObligationDataService> obligationServiceMock = new();
+        obligationServiceMock.Setup(service => service.GetUserObligationsAsync("u1", StartDate, EndDate))
+            .ReturnsAsync([]);
+        obligationServiceMock.Setup(service => service.CreateObligationAsync(It.IsAny<CreateOtherObligationDto>()))
+            .ReturnsAsync(CreateDto(5m, PaymentStatusDto.Unpaid));
+        AdminObligationsBaseTestHarness harness = new(obligationServiceMock.Object);
+        harness.Select("u1", StartDate, EndDate);
+        await harness.SearchAsyncPublic();
+
+        harness.FilterPublic("Petar");
+        harness.SetForm(Toner.Id.ToString(), 5m, DateTime.Today);
+        await harness.SaveAsyncPublic();
+
+        obligationServiceMock.Verify(service => service.GetUserObligationsAsync("u1", StartDate, EndDate), Times.Exactly(2));
+        obligationServiceMock.Verify(service => service.GetUserObligationsAsync("u2", StartDate, EndDate), Times.Never);
+    }
+
     [Fact]
     public void EmployeeUnpaidPageUrl_ShouldBuildPeriodOrAllDatesLink()
     {
         Assert.Equal("/admin/payments/obligations?userId=u%201&endDate=2026-10-31", AdminObligationsBase.EmployeeUnpaidPageUrl("u 1", EndDate));
         Assert.Equal("/admin/payments/obligations?userId=u1&allDates=true", AdminObligationsBase.EmployeeUnpaidPageUrl("u1", null));
     }
+
+    private static EmployeeDto CreateEmployee(string userId, string fullName) =>
+        new(userId, fullName, string.Empty, userId);
 
     private static OtherObligationDto CreateDto(decimal amount, PaymentStatusDto status) =>
         new(Guid.NewGuid(), "u1", "User One", Toner.Id, Toner.Name, amount, new DateTime(2026, 10, 5), DateTime.Now, "Admin",
@@ -281,7 +320,9 @@ public class AdminObligationsBaseTests
         {
             ObligationDataService = obligationDataService;
             Mock<IEmployeeDataService> employeeServiceMock = new();
-            employeeServiceMock.Setup(service => service.GetAllEmployeesAsync()).ReturnsAsync([]);
+            employeeServiceMock.Setup(service => service.GetAllEmployeesAsync()).ReturnsAsync([
+                CreateEmployee("u1", "Anna"), CreateEmployee("u2", "Petar"), CreateEmployee("u3", "Boris"), CreateEmployee("u4", "Silvia")
+            ]);
             EmployeeDataService = employeeServiceMock.Object;
 
             Mock<IObligationTypeDataService> typeServiceMock = new();
@@ -304,6 +345,14 @@ public class AdminObligationsBaseTests
         public decimal SelectedTotalPublic => SelectedTotal;
         public Guid? EditingIdPublic => EditingId;
         public Guid? FormTypeIdPublic => FormTypeId;
+
+        public string? SelectedUserIdPublic => SelectedUserId;
+
+        public void FilterPublic(string searchTerm)
+        {
+            SearchTerm = searchTerm;
+            SyncSelectionWithFilter();
+        }
 
         public Task SearchAsyncPublic() => SearchAsync();
         public Task SaveAsyncPublic() => SaveAsync();

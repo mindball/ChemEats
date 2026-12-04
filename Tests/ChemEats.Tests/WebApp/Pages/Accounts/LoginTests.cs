@@ -59,6 +59,28 @@ public class LoginTests : LocalizedTestContext
         });
     }
 
+    [Theory]
+    [InlineData(true, "localStorage.setItem")]
+    [InlineData(false, "sessionStorage.setItem")]
+    public void Login_WhenRememberMeVaries_ShouldStoreTokenInMatchingStorage(bool rememberMe, string expectedCall)
+    {
+        string token = CreateJwtToken("user-1", "mm", "mm@cpachem.com");
+        HttpClient httpClient = CreateHttpClient(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent($"{{\"accessToken\":\"{token}\"}}", Encoding.UTF8, "application/json")
+        });
+        ConfigureLoginDependencies(httpClient);
+
+        IRenderedComponent<Login> component = RenderComponent<Login>();
+        component.Find("input#Input\\.UserName").Change("mm");
+        component.Find("input#Input\\.Password").Change("mm");
+        component.Find("input[type=checkbox]").Change(rememberMe);
+        component.Find("form").Submit();
+
+        component.WaitForAssertion(() =>
+            Assert.Equal(expectedCall, Assert.Single(JSInterop.Invocations, i => i.Identifier.EndsWith(".setItem")).Identifier));
+    }
+
     private void ConfigureLoginDependencies(HttpClient httpClient)
     {
         JSInterop.Mode = JSRuntimeMode.Loose;

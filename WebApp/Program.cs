@@ -32,10 +32,17 @@ builder.Services.AddScoped<IObligationTypeDataService, ObligationTypeDataService
 builder.Services.AddScoped<IObligationIdentifierDataService, ObligationIdentifierDataService>();
 
 
-builder.Services.AddScoped(sp => new HttpClient
+builder.Services.AddScoped<AuthMessageHandler>();
+builder.Services.AddScoped(sp =>
 {
-    BaseAddress = new Uri(builder.HostEnvironment.BaseAddress),
-    Timeout = TimeSpan.FromMinutes(6)
+    AuthMessageHandler authHandler = sp.GetRequiredService<AuthMessageHandler>();
+    authHandler.InnerHandler = new HttpClientHandler();
+
+    return new HttpClient(authHandler)
+    {
+        BaseAddress = new Uri(builder.HostEnvironment.BaseAddress),
+        Timeout = TimeSpan.FromMinutes(6)
+    };
 });
 
 // Това е нужно за AuthorizeView

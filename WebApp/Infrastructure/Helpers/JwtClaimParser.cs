@@ -87,6 +87,10 @@ public static class JwtClaimParser
             {
                 yield return new Claim(nameKey, el.GetString() ?? string.Empty);
             }
+            else if (el.ValueKind == JsonValueKind.Number)
+            {
+                yield return new Claim(nameKey, el.GetRawText());
+            }
             else if (el.ValueKind == JsonValueKind.Array)
             {
                 foreach (JsonElement item in el.EnumerateArray())

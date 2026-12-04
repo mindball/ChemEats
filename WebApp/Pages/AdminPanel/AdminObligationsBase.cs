@@ -142,6 +142,17 @@ public class AdminObligationsBase : LocalizedComponentBase
         }
     }
 
+    // The selection must follow the visible list, otherwise Search would load an employee who is no longer shown.
+    protected void SyncSelectionWithFilter()
+    {
+        List<EmployeeDto> employees = FilteredEmployees;
+
+        if (!string.IsNullOrWhiteSpace(SearchTerm) && employees.Count == 1)
+            SelectedUserId = employees[0].UserId;
+        else if (employees.All(e => e.UserId != SelectedUserId))
+            SelectedUserId = string.Empty;
+    }
+
     private List<EmployeeDto> FilterEmployees()
     {
         if (AllEmployees is null)
@@ -177,14 +188,15 @@ public class AdminObligationsBase : LocalizedComponentBase
     {
         SuccessMessage = null;
         ResetForm();
-        await LoadObligationsAsync();
+        await LoadObligationsAsync(SelectedUserId);
     }
 
     // Keeps SuccessMessage so a confirmation survives the refresh that follows it.
-    private async Task LoadObligationsAsync()
+    private async Task LoadObligationsAsync(string? userId)
     {
-        if (string.IsNullOrWhiteSpace(SelectedUserId))
+        if (string.IsNullOrWhiteSpace(userId))
         {
+            Obligations = null;
             ErrorMessage = L["Please select an employee."];
             return;
         }
@@ -203,8 +215,8 @@ public class AdminObligationsBase : LocalizedComponentBase
         try
         {
             List<OtherObligationDto>? obligations = AllDates
-                ? await ObligationDataService.GetUserObligationsAsync(SelectedUserId)
-                : await ObligationDataService.GetUserObligationsAsync(SelectedUserId, StartDate, EndDate);
+                ? await ObligationDataService.GetUserObligationsAsync(userId)
+                : await ObligationDataService.GetUserObligationsAsync(userId, StartDate, EndDate);
 
             if (obligations is null)
             {
@@ -213,9 +225,9 @@ public class AdminObligationsBase : LocalizedComponentBase
             }
 
             Obligations = obligations;
-            if (LoadedUserId != SelectedUserId || EmployeeIdentifiers.Count == 0)
-                EmployeeIdentifiers = await IdentifierDataService.GetIdentifiersAsync(userId: SelectedUserId) ?? [];
-            LoadedUserId = SelectedUserId;
+            if (LoadedUserId != userId || EmployeeIdentifiers.Count == 0)
+                EmployeeIdentifiers = await IdentifierDataService.GetIdentifiersAsync(userId: userId) ?? [];
+            LoadedUserId = userId;
             LoadedAllDates = AllDates;
             LoadedEndDate = AllDates ? null : EndDate?.Date;
         }
@@ -306,7 +318,7 @@ public class AdminObligationsBase : LocalizedComponentBase
                 : L["Obligation \"{0}\" ({1}) added for {2}.", saved.Description, FormatEuro(saved.Amount), LoadedEmployeeName];
 
             ResetForm();
-            await LoadObligationsAsync();
+            await LoadObligationsAsync(LoadedUserId);
         }
         catch (Exception ex)
         {
@@ -347,7 +359,7 @@ public class AdminObligationsBase : LocalizedComponentBase
             if (EditingId == obligation.Id)
                 ResetForm();
 
-            await LoadObligationsAsync();
+            await LoadObligationsAsync(LoadedUserId);
         }
         catch (Exception ex)
         {
@@ -388,7 +400,7 @@ public class AdminObligationsBase : LocalizedComponentBase
             }
 
             SuccessMessage = L["{0} obligations marked as paid. Total: {1}", result.PaidCount, FormatEuro(result.TotalPaid)];
-            await LoadObligationsAsync();
+            await LoadObligationsAsync(LoadedUserId);
         }
         catch (Exception ex)
         {
@@ -428,7 +440,7 @@ public class AdminObligationsBase : LocalizedComponentBase
             }
 
             SuccessMessage = L["{0} obligations marked as paid. Total: {1}", result.PaidCount, FormatEuro(result.TotalPaid)];
-            await LoadObligationsAsync();
+            await LoadObligationsAsync(LoadedUserId);
         }
         catch (Exception ex)
         {

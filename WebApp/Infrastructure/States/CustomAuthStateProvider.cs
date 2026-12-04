@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
 using Shared;
+using Shared.DTOs.Employees;
 using WebApp.Infrastructure.Helpers;
 
 namespace WebApp.Infrastructure.States;
@@ -23,15 +24,23 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
 
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
-        string? savedToken = await _sessionStorage.GetItemAsync<string>("authToken");
+        string? savedToken = await _sessionStorage.GetAuthTokenAsync();
 
         if (string.IsNullOrWhiteSpace(savedToken))
             return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
 
+        List<Claim> claims = JwtClaimParser.ParseClaims(savedToken).ToList();
+        if (IsExpired(claims))
+        {
+            await _sessionStorage.RemoveAuthTokenAsync();
+            _httpClient.DefaultRequestHeaders.Authorization = null;
+            _currentUser = new ClaimsPrincipal(new ClaimsIdentity());
+            return new AuthenticationState(_currentUser);
+        }
+
         _httpClient.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", savedToken);
 
-        IEnumerable<Claim> claims = JwtClaimParser.ParseClaims(savedToken).ToList();
         ClaimsIdentity identity = new(claims, "jwt");
         ClaimsPrincipal user = new(identity);
 
@@ -40,9 +49,11 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         return new AuthenticationState(user);
     }
 
-    public async Task<FormResult> LoginAsync(string email, string password)
+    public async Task<FormResult> LoginAsync(string email, string password, bool rememberMe = false)
     {
-        HttpResponseMessage response = await _httpClient.PostAsJsonAsync(ApiRoutes.Employees.Login, new { email, password });
+        HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+            ApiRoutes.Employees.Login,
+            new LoginRequestDto(email, password, rememberMe));
         if (response.StatusCode == System.Net.HttpStatusCode.Locked)
             return new FormResult { Succeeded = false, Errors = ["Too many failed attempts. The account is locked for 15 minutes."] };
 
@@ -63,7 +74,7 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         if (string.IsNullOrWhiteSpace(token))
             return new FormResult { Succeeded = false, Errors = ["No token received"] };
 
-        await _sessionStorage.SetItemAsync("authToken", token);
+        await _sessionStorage.SetAuthTokenAsync(token, rememberMe);
 
         _httpClient.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
@@ -83,7 +94,7 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
 
     public async Task LogoutAsync()
     {
-        await _sessionStorage.RemoveItemAsync("authToken");
+        await _sessionStorage.RemoveAuthTokenAsync();
         _httpClient.DefaultRequestHeaders.Authorization = null;
 
         _currentUser = new ClaimsPrincipal(new ClaimsIdentity());
@@ -91,6 +102,10 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         NotifyAuthenticationStateChanged(
             Task.FromResult(new AuthenticationState(_currentUser)));
     }   
+
+    private static bool IsExpired(IEnumerable<Claim> claims) =>
+        long.TryParse(claims.FirstOrDefault(claim => claim.Type == "exp")?.Value, out long expiresAt)
+        && DateTimeOffset.FromUnixTimeSeconds(expiresAt) <= DateTimeOffset.UtcNow;
 
     public class FormResult
     {

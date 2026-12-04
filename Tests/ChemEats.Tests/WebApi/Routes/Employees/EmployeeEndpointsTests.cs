@@ -6,7 +6,6 @@ using Domain.Infrastructure.Identity;
 using Domain.Repositories.Employees;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Shared.DTOs.Employees;
@@ -140,7 +139,7 @@ public class EmployeeEndpointsTests
     public async Task LoginAsync_WhenAccountIsLockedOut_ShouldReturnLockedProblem()
     {
         ApplicationUser user = TestDataFactory.CreateUser(Guid.NewGuid().ToString(), "MM", "Mincho");
-        LoginRequest request = new() { Email = "MM", Password = "wrong-password1" };
+        LoginRequestDto request = new("MM", "wrong-password1");
         Mock<IUserRepository> userRepositoryMock = new();
         userRepositoryMock.Setup(repository => repository.FindByEmailAsync("MM", It.IsAny<CancellationToken>())).ReturnsAsync((ApplicationUser?)null);
         userRepositoryMock.Setup(repository => repository.FindByUserNameAsync("MM", It.IsAny<CancellationToken>())).ReturnsAsync(user);
@@ -166,7 +165,7 @@ public class EmployeeEndpointsTests
     public async Task LoginAsync_WhenPasswordIsAbbreviation_ShouldIssueTokenThatRequiresPasswordChange()
     {
         ApplicationUser user = TestDataFactory.CreateUser(Guid.NewGuid().ToString(), "MM", "Mincho");
-        LoginRequest request = new() { Email = "MM", Password = "mm" };
+        LoginRequestDto request = new("MM", "mm");
         Mock<IUserRepository> userRepositoryMock = new();
         userRepositoryMock.Setup(repository => repository.FindByEmailAsync("MM", It.IsAny<CancellationToken>())).ReturnsAsync((ApplicationUser?)null);
         userRepositoryMock.Setup(repository => repository.FindByUserNameAsync("MM", It.IsAny<CancellationToken>())).ReturnsAsync(user);
@@ -300,11 +299,7 @@ public class EmployeeEndpointsTests
     [Fact]
     public async Task LoginAsync_WhenUserIsMissing_ShouldReturnUnauthorized()
     {
-        LoginRequest request = new()
-        {
-            Email = "missing@cpachem.com",
-            Password = "123"
-        };
+        LoginRequestDto request = new("missing@cpachem.com", "123");
 
         Mock<IUserRepository> userRepositoryMock = new();
         userRepositoryMock.Setup(repository => repository.FindByEmailAsync(request.Email, It.IsAny<CancellationToken>()))

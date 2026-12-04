@@ -50,12 +50,13 @@
                                class="form-control mb-2" 
                                placeholder="@L["Search employee..."]"
                                @bind="SearchTerm"
-                               @bind:event="oninput" />
+                               @bind:event="oninput"
+                               @bind:after="SyncSelectionWithFilter" />
                         <select class="form-select" @bind="SelectedUserId" size="5">
                             <option value="">@L["-- Select employee --"]</option>
                             @foreach (EmployeeDto emp in FilteredEmployees)
                             {
-                                <option value="@emp.UserId">
+                                <option @key="emp.UserId" value="@emp.UserId">
                                     @emp.FullName (@emp.Abbreviation)
                                 </option>
                             }
@@ -111,6 +112,7 @@
 
         @if (AllOrders is not null)
         {
+            <h5 class="mb-3"><i class="bi bi-person me-2"></i>@LoadedEmployeeName</h5>
             @if (EarlierUnpaidCount > 0 && LoadedStartDate.HasValue)
             {
                 <div class="alert alert-warning d-flex align-items-center" role="alert">

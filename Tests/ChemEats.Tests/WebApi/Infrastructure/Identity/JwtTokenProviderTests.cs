@@ -84,4 +84,19 @@ public class JwtTokenProviderTests
         JwtSettings settings = new("issuer", "audience", "super_secret_key_that_is_long_enough_123", 60);
         return new JwtTokenProvider(settings);
     }
+
+    [Theory]
+    [InlineData(true, false, 30 * 24 * 60)]
+    [InlineData(false, false, 60)]
+    [InlineData(true, true, 60)]
+    public void GenerateToken_WhenRememberMeVaries_ShouldSetMatchingExpiry(bool rememberMe, bool mustChangePassword, int expectedMinutes)
+    {
+        JwtTokenProvider provider = new(new JwtSettings("issuer", "audience", "super_secret_key_that_is_long_enough_123", 60));
+        ApplicationUser user = new() { Id = "u1", UserName = "MM" };
+
+        string token = provider.GenerateToken(user, [], mustChangePassword, rememberMe);
+
+        DateTime validTo = new JwtSecurityTokenHandler().ReadJwtToken(token).ValidTo;
+        Assert.Equal(DateTime.UtcNow.AddMinutes(expectedMinutes), validTo, TimeSpan.FromMinutes(1));
+    }
 }
