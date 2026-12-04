@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
 using Shared.DTOs.Obligations;
 using Shared.DTOs.Orders;
 using WebApp.Pages.Reports;
@@ -20,9 +19,9 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
         $"{BasePageUrl}?startDate={startDate:yyyy-MM-dd}&endDate={endDate:yyyy-MM-dd}";
 
     [Inject] protected IOrderDataService OrderDataService { get; init; } = null!;
+    [Inject] protected IObligationDataService ObligationDataService { get; init; } = null!;
     [Inject] protected IObligationTypeDataService ObligationTypeDataService { get; init; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; init; } = null!;
-    [Inject] protected IJSRuntime JsRuntime { get; init; } = null!;
 
     [SupplyParameterFromQuery(Name = "startDate")] public DateTime? QueryStartDate { get; set; }
     [SupplyParameterFromQuery(Name = "endDate")] public DateTime? QueryEndDate { get; set; }
@@ -56,6 +55,9 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
     // The employee whose payment is in progress; all Pay buttons are disabled meanwhile.
     protected string? PayingUserId { get; private set; }
 
+    // The employee whose payment is waiting for confirmation in the dialog.
+    protected EmployeeOutstandingSummaryDto? PaymentToConfirm { get; private set; }
+
     protected int TotalUnpaidCount => Summaries?.Sum(s => s.UnpaidCount) ?? 0;
     protected decimal TotalGrossAmount => Summaries?.Sum(s => s.GrossAmount) ?? 0m;
     protected decimal TotalPortionAmount => Summaries?.Sum(s => s.PortionAmount) ?? 0m;
@@ -66,15 +68,11 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
     protected IReadOnlyList<string?> ExpenseTypeNames => ExpenseTypeColumns.GetTypeNames(Summaries, ExpenseTypes);
     protected decimal GrandTotalDue => TotalNetAmount + TotalEarlierNetAmount + TotalOtherAmount;
 
-    // Meals and other obligations are paid separately; "Pay" settles only the meals.
-    protected static decimal MealsDue(EmployeeOutstandingSummaryDto summary) =>
-        summary.NetAmount + summary.EarlierNetAmount;
-
     protected static bool HasUnpaidMeals(EmployeeOutstandingSummaryDto summary) =>
         summary.UnpaidCount + summary.EarlierUnpaidCount > 0;
 
     protected static decimal TotalDue(EmployeeOutstandingSummaryDto summary) =>
-        MealsDue(summary) + summary.OtherAmount;
+        summary.NetAmount + summary.EarlierNetAmount + summary.OtherAmount;
 
     // The summary counts other obligations up to the period end with no lower bound, so the link does the same.
     protected string OtherObligationsUrl(EmployeeOutstandingSummaryDto summary) =>
@@ -150,55 +148,88 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
         }
     }
 
-    protected async Task PayEmployeeAsync(EmployeeOutstandingSummaryDto summary)
+    protected void OpenPaymentDialog(EmployeeOutstandingSummaryDto summary)
     {
-        if ((!LoadedAllDates && !LoadedEndDate.HasValue) || PayingUserId is not null || !HasUnpaidMeals(summary))
+        if (PayingUserId is null)
+            PaymentToConfirm = summary;
+    }
+
+    protected void ClosePaymentDialog() => PaymentToConfirm = null;
+
+    protected async Task ConfirmPaymentAsync()
+    {
+        if (PaymentToConfirm is not { } summary || PayingUserId is not null || (!LoadedAllDates && !LoadedEndDate.HasValue))
             return;
 
-        int orderCount = summary.UnpaidCount + summary.EarlierUnpaidCount;
-        string scope = LoadedAllDates ? L["regardless of date"] : L["up to {0:dd.MM.yyyy}", LoadedEndDate.GetValueOrDefault()];
-        bool confirmed = await JsRuntime.InvokeAsync<bool>(
-            "confirm",
-            L["Mark all {0} unpaid orders of {1} {2} as paid?\nTotal: {3}", orderCount, summary.EmployeeName, scope, FormatEuro(MealsDue(summary))].Value);
-
-        if (!confirmed)
-            return;
-
+        PaymentToConfirm = null;
         PayingUserId = summary.UserId;
         ErrorMessage = null;
         SuccessMessage = null;
 
         try
         {
-            OrderPayResponseDto? result = await OrderDataService.PayAllUnpaidAsync(
-                new PayAllUnpaidRequestDto(summary.UserId, LoadedAllDates ? null : LoadedEndDate));
-
-            if (result is null)
-            {
-                ErrorMessage = L["Failed to process the payment for {0}. Please try again.", summary.EmployeeName];
-                return;
-            }
-
-            SuccessMessage = L["{0}: {1} orders marked as paid. Total: {2}", summary.EmployeeName, result.PaidCount, FormatEuro(result.TotalPaid)];
-
-            // Reload what was paid, even if the filters were changed in the meantime.
-            AllDates = LoadedAllDates;
-            if (!LoadedAllDates)
-            {
-                StartDate = LoadedStartDate;
-                EndDate = LoadedEndDate;
-            }
-
-            await LoadSummaryAsync();
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = L["Payment processing failed: {0}", ex.Message];
+            await PayEverythingAsync(summary, LoadedAllDates ? null : LoadedEndDate);
         }
         finally
         {
             PayingUserId = null;
         }
+    }
+
+    // Food and other obligations are two separate requests, so the second can fail after the first has been paid.
+    private async Task PayEverythingAsync(EmployeeOutstandingSummaryDto summary, DateTime? upToDate)
+    {
+        decimal foodPaid = 0m;
+        decimal otherPaid = 0m;
+        bool isFoodPaid = false;
+        string? error = null;
+
+        try
+        {
+            if (HasUnpaidMeals(summary))
+            {
+                OrderPayResponseDto? result = await OrderDataService.PayAllUnpaidAsync(new PayAllUnpaidRequestDto(summary.UserId, upToDate));
+                isFoodPaid = result is not null;
+                foodPaid = result?.TotalPaid ?? 0m;
+
+                if (result is null)
+                    error = L["Failed to process the payment for {0}. Please try again.", summary.EmployeeName];
+            }
+
+            if (error is null && summary.OtherUnpaidCount > 0)
+            {
+                ObligationPayResponseDto? result = await ObligationDataService.PayAllUnpaidAsync(new ObligationPayAllRequestDto(summary.UserId, upToDate));
+                otherPaid = result?.TotalPaid ?? 0m;
+
+                if (result is null)
+                    error = L["Failed to process the payment for {0}. Please try again.", summary.EmployeeName];
+            }
+        }
+        catch (Exception ex)
+        {
+            error = L["Payment processing failed: {0}", ex.Message];
+        }
+
+        if (error is not null && !isFoodPaid)
+        {
+            ErrorMessage = error;
+            return;
+        }
+
+        // Reload what was paid, even if the filters were changed in the meantime.
+        AllDates = LoadedAllDates;
+        if (!LoadedAllDates)
+        {
+            StartDate = LoadedStartDate;
+            EndDate = LoadedEndDate;
+        }
+
+        await LoadSummaryAsync();
+
+        if (error is null)
+            SuccessMessage = L["{0}: everything is marked as paid. Total: {1}", summary.EmployeeName, FormatEuro(foodPaid + otherPaid)];
+        else
+            ErrorMessage = L["Only the food of {0} was paid ({1}). Paying the other expenses failed, please try again.", summary.EmployeeName, FormatEuro(foodPaid)];
     }
 
     protected void OpenPrintReport()

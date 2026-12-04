@@ -150,7 +150,7 @@
                                             @if (expense is not null)
                                             {
                                                 <a class="other-obligations-link fw-semibold" href="@OtherObligationsUrl(summary)"
-                                                   title="@L["{0} unpaid other obligations - paid separately", expense.UnpaidCount]">
+                                                   title="@L["{0} unpaid other obligations", expense.UnpaidCount]">
                                                     @FormatEuro(expense.Amount) (@expense.UnpaidCount)
                                                 </a>
                                             }
@@ -162,21 +162,18 @@
                                     }
                                     <td class="text-end text-nowrap fw-bold text-danger">@FormatEuro(TotalDue(summary))</td>
                                     <td class="text-center">
-                                        @if (HasUnpaidMeals(summary))
-                                        {
-                                            <button class="btn btn-sm btn-success pay-row-button"
-                                                    @onclick="() => PayEmployeeAsync(summary)"
-                                                    disabled="@(PayingUserId is not null)">
-                                                @if (isPaying)
-                                                {
-                                                    <span class="spinner-border spinner-border-sm" role="status"></span>
-                                                }
-                                                else
-                                                {
-                                                    <i class="bi bi-cash-stack me-1"></i><span>@L["Pay food"]</span>
-                                                }
-                                            </button>
-                                        }
+                                        <button class="btn btn-sm btn-success pay-row-button"
+                                                @onclick="() => OpenPaymentDialog(summary)"
+                                                disabled="@(PayingUserId is not null)">
+                                            @if (isPaying)
+                                            {
+                                                <span class="spinner-border spinner-border-sm" role="status"></span>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-cash-stack me-1"></i><span>@L["Pay all"]</span>
+                                            }
+                                        </button>
                                     </td>
                                 </tr>
                             }
@@ -200,8 +197,8 @@
 
                 <div class="card-footer bg-light small text-muted">
                     <i class="bi bi-info-circle me-1"></i>@L["Only completed orders (finalized menus) are counted; paid, pending, cancelled and deleted orders are excluded. The company portion is applied once per employee per day at payment; unpaid days show the expected portion."]
-                    @L["Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid."]
-                    @L["The other expenses are unpaid amounts up to the end date, one column per expense type; they are paid separately on the Other Obligations page."]
+                    @L["Food (earlier) is unpaid food before the start date. Pay all settles the whole Total Due: food and all other expenses up to the end date."]
+                    @L["The other expenses are unpaid amounts up to the end date, one column per expense type."]
                 </div>
             </div>
         }
@@ -211,5 +208,48 @@
                 <i class="bi bi-info-circle me-2"></i>@L["No unpaid orders up to the end of this period ({0}).", LoadedPeriodText]
             </div>
         }
+    }
+
+    @if (PaymentToConfirm is { } payment)
+    {
+        <div class="modal fade show d-block payment-dialog" tabindex="-1" role="dialog" aria-modal="true" style="background: rgba(0, 0, 0, 0.4);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="bi bi-cash-stack me-2"></i>@L["Payment for {0}", payment.EmployeeName]</h5>
+                        <button type="button" class="btn-close" @onclick="ClosePaymentDialog"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-muted small mb-2">@L["Period: {0}", LoadedPeriodText]</div>
+                        <table class="table table-sm mb-3">
+                            <tbody>
+                                @if (payment.UnpaidCount > 0)
+                                {
+                                    <tr><td>@L["Food"]</td><td class="text-end text-nowrap">@FormatEuro(payment.NetAmount)</td></tr>
+                                }
+                                @if (payment.EarlierUnpaidCount > 0)
+                                {
+                                    <tr><td>@L["Food (earlier)"]</td><td class="text-end text-nowrap">@FormatEuro(payment.EarlierNetAmount)</td></tr>
+                                }
+                                @foreach (ExpenseTypeSummaryDto expense in payment.OtherByType ?? [])
+                                {
+                                    <tr><td>@(expense.TypeName ?? L["Other"])</td><td class="text-end text-nowrap">@FormatEuro(expense.Amount)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">@L["Total Due"]</span>
+                            <span class="fs-2 fw-bold text-danger payment-total">@FormatEuro(TotalDue(payment))</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline-secondary cancel-payment-button" @onclick="ClosePaymentDialog">@L["Cancel"]</button>
+                        <button class="btn btn-success confirm-payment-button" @onclick="ConfirmPaymentAsync">
+                            <i class="bi bi-check-lg me-1"></i>@L["Pay {0}", FormatEuro(TotalDue(payment))]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     }
 </div>
