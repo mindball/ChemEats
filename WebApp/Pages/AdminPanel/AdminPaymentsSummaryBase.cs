@@ -1,8 +1,10 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Shared.DTOs.Obligations;
 using Shared.DTOs.Orders;
 using WebApp.Pages.Reports;
+using WebApp.Services.Obligations;
 using WebApp.Services.Orders;
 using WebApp.Infrastructure.Localization;
 
@@ -18,6 +20,7 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
         $"{BasePageUrl}?startDate={startDate:yyyy-MM-dd}&endDate={endDate:yyyy-MM-dd}";
 
     [Inject] protected IOrderDataService OrderDataService { get; init; } = null!;
+    [Inject] protected IObligationTypeDataService ObligationTypeDataService { get; init; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; init; } = null!;
     [Inject] protected IJSRuntime JsRuntime { get; init; } = null!;
 
@@ -44,6 +47,7 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
                 : string.Empty;
 
     protected List<EmployeeOutstandingSummaryDto>? Summaries { get; private set; }
+    protected List<ObligationTypeDto>? ExpenseTypes { get; private set; }
 
     protected bool IsLoading { get; private set; }
     protected string? ErrorMessage { get; set; }
@@ -59,7 +63,7 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
     protected decimal TotalEarlierNetAmount => Summaries?.Sum(s => s.EarlierNetAmount) ?? 0m;
     protected int TotalOtherCount => Summaries?.Sum(s => s.OtherUnpaidCount) ?? 0;
     protected decimal TotalOtherAmount => Summaries?.Sum(s => s.OtherAmount) ?? 0m;
-    protected IReadOnlyList<string?> ExpenseTypeNames => ExpenseTypeColumns.GetTypeNames(Summaries);
+    protected IReadOnlyList<string?> ExpenseTypeNames => ExpenseTypeColumns.GetTypeNames(Summaries, ExpenseTypes);
     protected decimal GrandTotalDue => TotalNetAmount + TotalEarlierNetAmount + TotalOtherAmount;
 
     // Meals and other obligations are paid separately; "Pay" settles only the meals.
@@ -123,6 +127,7 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
                 return;
             }
 
+            ExpenseTypes = await ObligationTypeDataService.GetObligationTypesAsync();
             Summaries = summaries;
 
             if (AllDates)

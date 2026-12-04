@@ -3,6 +3,7 @@ using ChemEats.Tests.TestInfrastructure;
 using Moq;
 using Shared.DTOs.Orders;
 using WebApp.Pages.AdminPanel;
+using WebApp.Services.Obligations;
 using WebApp.Services.Orders;
 
 namespace ChemEats.Tests.WebApp.Pages.AdminPanel;
@@ -88,6 +89,7 @@ public class AdminPaymentsSummaryBaseTests
         public AdminPaymentsSummaryBaseTestHarness()
         {
             L = new PassThroughStringLocalizer<SharedResource>();
+            ObligationTypeDataService = Mock.Of<IObligationTypeDataService>();
         }
 
         public AdminPaymentsSummaryBaseTestHarness(IOrderDataService orderDataService) : this()

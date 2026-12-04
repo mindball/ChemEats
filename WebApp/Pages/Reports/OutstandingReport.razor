@@ -7,6 +7,9 @@
 
 <PageTitle>@DocumentTitle</PageTitle>
 
+@* Inline, so that only this report prints in landscape; a rule in a stylesheet would apply to every page. *@
+<style>@@page { size: A4 landscape; }</style>
+
 <div class="report-toolbar d-print-none">
     <button class="btn btn-outline-secondary" @onclick="GoBack">
         <i class="bi bi-arrow-left me-1"></i>@L["Back"]
