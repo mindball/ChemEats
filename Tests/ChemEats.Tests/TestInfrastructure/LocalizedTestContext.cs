@@ -8,7 +8,7 @@ namespace ChemEats.Tests.TestInfrastructure;
 /// <summary>
 /// bunit context with the UI string localizer registered (all WebApp components inject IStringLocalizer).
 /// </summary>
-public abstract class LocalizedTestContext : TestContext
+public abstract class LocalizedTestContext : BunitContext
 {
     protected LocalizedTestContext()
     {

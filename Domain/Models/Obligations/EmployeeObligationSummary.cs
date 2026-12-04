@@ -4,5 +4,6 @@ public sealed record EmployeeObligationSummary(
     string UserId,
     string EmployeeName,
     int UnpaidCount,
-    decimal Amount
+    decimal Amount,
+    IReadOnlyList<ExpenseTypeSummary> ByType
 );

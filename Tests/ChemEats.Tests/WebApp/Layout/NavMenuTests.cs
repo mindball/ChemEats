@@ -13,10 +13,10 @@ public class NavMenuTests : LocalizedTestContext
     [Fact]
     public void NavMenu_WhenTogglerIsClicked_ShouldExpandAndCollapseMenu()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("basic-user");
 
-        IRenderedComponent<NavMenu> component = RenderComponent<NavMenu>();
+        IRenderedComponent<NavMenu> component = Render<NavMenu>();
 
         IElement navContainer = component.Find("div.nav-scrollable");
         Assert.Contains("collapse", navContainer.ClassName, StringComparison.Ordinal);
@@ -36,14 +36,14 @@ public class NavMenuTests : LocalizedTestContext
     [Fact]
     public void NavMenu_WhenNavigatingWhileExpanded_ShouldCollapseMenu()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("basic-user");
 
-        IRenderedComponent<NavMenu> component = RenderComponent<NavMenu>();
+        IRenderedComponent<NavMenu> component = Render<NavMenu>();
         component.Find("button.navbar-toggler").Click();
         Assert.DoesNotContain("collapse", component.Find("div.nav-scrollable").ClassName, StringComparison.Ordinal);
 
-        Services.GetRequiredService<FakeNavigationManager>().NavigateTo("/orders/my");
+        Services.GetRequiredService<BunitNavigationManager>().NavigateTo("/orders/my");
 
         component.WaitForAssertion(() =>
             Assert.Contains("collapse", component.Find("div.nav-scrollable").ClassName, StringComparison.Ordinal));
@@ -52,12 +52,12 @@ public class NavMenuTests : LocalizedTestContext
     [Fact]
     public void NavMenu_WhenNavigatingWhileCollapsed_ShouldStayCollapsed()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("basic-user");
 
-        IRenderedComponent<NavMenu> component = RenderComponent<NavMenu>();
+        IRenderedComponent<NavMenu> component = Render<NavMenu>();
 
-        Services.GetRequiredService<FakeNavigationManager>().NavigateTo("/orders/my");
+        Services.GetRequiredService<BunitNavigationManager>().NavigateTo("/orders/my");
 
         Assert.Contains("collapse", component.Find("div.nav-scrollable").ClassName, StringComparison.Ordinal);
     }
@@ -65,10 +65,10 @@ public class NavMenuTests : LocalizedTestContext
     [Fact]
     public void NavMenu_WhenUserIsAnonymous_ShouldRenderOnlyPublicLink()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetNotAuthorized();
 
-        IRenderedComponent<NavMenu> component = RenderComponent<NavMenu>();
+        IRenderedComponent<NavMenu> component = Render<NavMenu>();
 
         Assert.Contains("Dashboard", component.Markup);
         Assert.DoesNotContain("Place Order", component.Markup);
@@ -79,11 +79,11 @@ public class NavMenuTests : LocalizedTestContext
     [Fact]
     public void NavMenu_WhenUserIsAdmin_ShouldRenderAdministrationSections()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("admin-user");
         authorizationContext.SetRoles("Admin");
 
-        IRenderedComponent<NavMenu> component = RenderComponent<NavMenu>();
+        IRenderedComponent<NavMenu> component = Render<NavMenu>();
 
         Assert.Contains("Browse Menus", component.Markup);
         Assert.Contains("Place Order", component.Markup);

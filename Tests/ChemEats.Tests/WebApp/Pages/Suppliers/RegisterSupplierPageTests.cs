@@ -18,7 +18,7 @@ public class RegisterSupplierPageTests : LocalizedTestContext
     [Fact]
     public void RegisterSupplier_WhenAuthorizedAdmin_ShouldRenderFormSections()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("admin-user");
         authorizationContext.SetRoles("Admin");
 
@@ -31,7 +31,7 @@ public class RegisterSupplierPageTests : LocalizedTestContext
         Services.AddSingleton(supplierServiceMock.Object);
         Services.AddSingleton(employeeServiceMock.Object);
 
-        IRenderedComponent<RegisterSupplier> component = RenderComponent<RegisterSupplier>();
+        IRenderedComponent<RegisterSupplier> component = Render<RegisterSupplier>();
 
         Assert.Contains("Add Supplier", component.Markup);
         Assert.Contains("Basic Information", component.Markup);
@@ -43,7 +43,7 @@ public class RegisterSupplierPageTests : LocalizedTestContext
     [Fact]
     public void RegisterSupplier_WhenNotAuthorized_ShouldRedirectToLogin()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetNotAuthorized();
 
         Mock<ISupplierDataService> supplierServiceMock = new();
@@ -54,7 +54,7 @@ public class RegisterSupplierPageTests : LocalizedTestContext
 
         NavigationManager navigationManager = Services.GetRequiredService<NavigationManager>();
 
-        RenderComponent<RegisterSupplier>();
+        Render<RegisterSupplier>();
 
         Assert.Contains("Account/Login", navigationManager.Uri, StringComparison.OrdinalIgnoreCase);
     }

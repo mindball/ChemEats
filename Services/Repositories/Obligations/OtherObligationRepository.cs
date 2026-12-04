@@ -171,16 +171,36 @@ public class OtherObligationRepository : IOtherObligationRepository
         string? userId = null,
         CancellationToken cancellationToken = default)
     {
-        List<EmployeeObligationSummary> summaries = await ApplyFilters(BuildBaseQuery(userId), null, upToDate, PaymentStatus.Unpaid)
-            .GroupBy(x => new { x.UserId, x.EmployeeName })
-            .Select(g => new EmployeeObligationSummary(
+        var totals = await ApplyFilters(BuildBaseQuery(userId), null, upToDate, PaymentStatus.Unpaid)
+            .GroupBy(x => new { x.UserId, x.EmployeeName, x.ObligationTypeId })
+            .Select(g => new
+            {
                 g.Key.UserId,
                 g.Key.EmployeeName,
-                g.Count(),
-                g.Sum(x => x.Amount)))
+                g.Key.ObligationTypeId,
+                UnpaidCount = g.Count(),
+                Amount = g.Sum(x => x.Amount)
+            })
             .ToListAsync(cancellationToken);
 
-        return summaries
+        // Includes deleted types: their unpaid obligations are still owed.
+        Dictionary<Guid, string> typeNames = await _dbContext.ObligationTypes
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .ToDictionaryAsync(t => t.Id, t => t.Name, cancellationToken);
+
+        // By name, so a type that was deleted and created again stays one entry.
+        return totals
+            .GroupBy(t => new { t.UserId, t.EmployeeName })
+            .Select(employee => new EmployeeObligationSummary(
+                employee.Key.UserId,
+                employee.Key.EmployeeName,
+                employee.Sum(t => t.UnpaidCount),
+                employee.Sum(t => t.Amount),
+                employee
+                    .GroupBy(t => t.ObligationTypeId.HasValue ? typeNames.GetValueOrDefault(t.ObligationTypeId.Value) : null)
+                    .Select(type => new ExpenseTypeSummary(type.Key, type.Sum(t => t.UnpaidCount), type.Sum(t => t.Amount)))
+                    .ToList()))
             .OrderBy(s => s.EmployeeName, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(s => s.UserId, StringComparer.Ordinal)
             .ToList();

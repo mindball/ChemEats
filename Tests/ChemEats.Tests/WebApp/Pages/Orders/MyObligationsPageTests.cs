@@ -21,29 +21,28 @@ public class MyObligationsPageTests : LocalizedTestContext
     }
 
     [Fact]
-    public void MyObligations_WhenObligationsLoaded_ShouldRenderRowsAndUnpaidTotalForCurrentMonth()
+    public void MyObligations_WhenObligationsLoaded_ShouldRenderAllDatesWithUnpaidFirst()
     {
-        DateTime monthStart = new(DateTime.Today.Year, DateTime.Today.Month, 1);
-        DateTime monthEnd = monthStart.AddMonths(1).AddDays(-1);
-
-        _obligationDataServiceMock.Setup(service => service.GetMyObligationsAsync(monthStart, monthEnd))
+        _obligationDataServiceMock.Setup(service => service.GetMyObligationsAsync(null, null))
             .ReturnsAsync([
-                CreateDto("Printer toner", 12.5m, PaymentStatusDto.Unpaid),
+                CreateDto("Printer toner", 12.5m, PaymentStatusDto.Unpaid, DateTime.Today.AddMonths(-3)),
                 CreateDto("Keyboard", 30m, PaymentStatusDto.Paid),
                 CreateDto("Mouse", 7.5m, PaymentStatusDto.Unpaid)
             ]);
 
-        IRenderedComponent<MyObligations> component = RenderComponent<MyObligations>();
+        IRenderedComponent<MyObligations> component = Render<MyObligations>();
 
         component.WaitForAssertion(() =>
         {
-            IRefreshableElementCollection<IElement> rows = component.FindAll("tbody tr");
+            IReadOnlyList<IElement> rows = component.FindAll("tbody tr");
             Assert.Equal(3, rows.Count);
-            Assert.Contains("Printer toner", rows[0].TextContent);
+            Assert.Contains("Mouse", rows[0].TextContent);
+            Assert.Contains("Printer toner", rows[1].TextContent);
+            Assert.Contains("Keyboard", rows[2].TextContent);
             Assert.Contains("Unpaid (2)", component.Find("tfoot").TextContent);
             Assert.Equal(20m.ToString("C"), component.Find(".my-obligations-unpaid-total").TextContent.Trim());
         });
-        _obligationDataServiceMock.Verify(service => service.GetMyObligationsAsync(monthStart, monthEnd), Times.Once);
+        _obligationDataServiceMock.Verify(service => service.GetMyObligationsAsync(null, null), Times.Once);
     }
 
     [Fact]
@@ -52,7 +51,7 @@ public class MyObligationsPageTests : LocalizedTestContext
         _obligationDataServiceMock.Setup(service => service.GetMyObligationsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>()))
             .ReturnsAsync([]);
 
-        IRenderedComponent<MyObligations> component = RenderComponent<MyObligations>();
+        IRenderedComponent<MyObligations> component = Render<MyObligations>();
 
         component.WaitForAssertion(() =>
         {
@@ -67,13 +66,13 @@ public class MyObligationsPageTests : LocalizedTestContext
         _obligationDataServiceMock.Setup(service => service.GetMyObligationsAsync(It.IsAny<DateTime?>(), It.IsAny<DateTime?>()))
             .ReturnsAsync((List<OtherObligationDto>?)null);
 
-        IRenderedComponent<MyObligations> component = RenderComponent<MyObligations>();
+        IRenderedComponent<MyObligations> component = Render<MyObligations>();
 
         component.WaitForAssertion(() =>
             Assert.Contains("Failed to load your obligations", component.Find(".alert-danger").TextContent));
     }
 
-    private static OtherObligationDto CreateDto(string description, decimal amount, PaymentStatusDto status) =>
-        new(Guid.NewGuid(), "u1", "User One", Guid.NewGuid(), description, amount, DateTime.Today, DateTime.Now, "Admin",
+    private static OtherObligationDto CreateDto(string description, decimal amount, PaymentStatusDto status, DateTime? date = null) =>
+        new(Guid.NewGuid(), "u1", "User One", Guid.NewGuid(), description, amount, date ?? DateTime.Today, DateTime.Now, "Admin",
             status, status == PaymentStatusDto.Paid ? DateTime.Today : null, null);
 }

@@ -2,6 +2,7 @@
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
 @layout PrintLayout
 @using Shared.DTOs.Orders
+@using WebApp.Pages.AdminPanel
 @inherits OutstandingReportBase
 
 <PageTitle>@DocumentTitle</PageTitle>
@@ -38,7 +39,7 @@ else if (Summaries is not null)
                 <span class="report-period">@PeriodText</span>
             </div>
             <div class="report-box-row">
-                <span class="report-label">@L["Employees with unpaid orders:"]</span>
+                <span class="report-label">@L["Employees with unpaid amounts:"]</span>
                 <span>@Summaries.Count</span>
             </div>
         </section>
@@ -54,10 +55,12 @@ else if (Summaries is not null)
                     <tr>
                         <th class="col-index">№</th>
                         <th>@L["Employee"]</th>
-                        <th class="text-end">@L["Unpaid Orders"]</th>
                         <th class="text-end">@L["Food"]</th>
                         <th class="text-end">@L["Food (earlier)"]</th>
-                        <th class="text-end">@L["GSM / other"]</th>
+                        @foreach (string? typeName in ExpenseTypeNames)
+                        {
+                            <th class="text-end">@(typeName ?? L["Other"])</th>
+                        }
                         <th class="text-end">@L["Total Due"]</th>
                         <th class="col-signature">@L["Signature"]</th>
                     </tr>
@@ -69,11 +72,13 @@ else if (Summaries is not null)
                         <tr>
                             <td class="col-index">@(i + 1)</td>
                             <td>@summary.EmployeeName</td>
-                            <td class="text-end">@summary.UnpaidCount</td>
-                            <td class="text-end">@summary.NetAmount.ToString("0.00 €")</td>
-                            <td class="text-end">@summary.EarlierNetAmount.ToString("0.00 €")</td>
-                            <td class="text-end">@summary.OtherAmount.ToString("0.00 €")</td>
-                            <td class="text-end">@TotalDue(summary).ToString("0.00 €")</td>
+                            <td class="text-end text-nowrap">@summary.NetAmount.ToString("0.00 €")</td>
+                            <td class="text-end text-nowrap">@summary.EarlierNetAmount.ToString("0.00 €")</td>
+                            @foreach (string? typeName in ExpenseTypeNames)
+                            {
+                                <td class="text-end text-nowrap">@((ExpenseTypeColumns.Find(summary, typeName)?.Amount ?? 0m).ToString("0.00 €"))</td>
+                            }
+                            <td class="text-end text-nowrap">@TotalDue(summary).ToString("0.00 €")</td>
                             <td class="col-signature"></td>
                         </tr>
                     }
@@ -81,11 +86,13 @@ else if (Summaries is not null)
                 <tfoot>
                     <tr class="report-total-row">
                         <td colspan="2">@L["Grand Total"]</td>
-                        <td class="text-end">@TotalUnpaidCount</td>
-                        <td class="text-end">@TotalNetAmount.ToString("0.00 €")</td>
-                        <td class="text-end">@TotalEarlierNetAmount.ToString("0.00 €")</td>
-                        <td class="text-end">@TotalOtherAmount.ToString("0.00 €")</td>
-                        <td class="text-end">@GrandTotalDue.ToString("0.00 €")</td>
+                        <td class="text-end text-nowrap">@TotalNetAmount.ToString("0.00 €")</td>
+                        <td class="text-end text-nowrap">@TotalEarlierNetAmount.ToString("0.00 €")</td>
+                        @foreach (string? typeName in ExpenseTypeNames)
+                        {
+                            <td class="text-end text-nowrap">@ExpenseTypeColumns.Total(Summaries, typeName).ToString("0.00 €")</td>
+                        }
+                        <td class="text-end text-nowrap">@GrandTotalDue.ToString("0.00 €")</td>
                         <td class="col-signature"></td>
                     </tr>
                 </tfoot>
@@ -101,7 +108,7 @@ else if (Summaries is not null)
 
         <p class="report-note">
             @L["Only completed orders (finalized menus) are counted; paid, pending, cancelled and deleted orders are excluded. The company portion is applied once per employee per day at payment; unpaid days show the expected portion."]
-            @L["Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date."]
+            @L["Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. The other expenses are unpaid amounts up to the end date, one column per expense type."]
         </p>
 
         <footer class="report-footer">

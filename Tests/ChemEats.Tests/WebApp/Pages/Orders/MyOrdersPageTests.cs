@@ -48,7 +48,7 @@ public class MyOrdersPageTests : LocalizedTestContext
 
     private IRenderedComponent<MyOrders> RenderPage(List<UserOrderItemDto> orders)
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("employee");
 
         Mock<IMenuDataService> menuDataServiceMock = new();
@@ -63,7 +63,7 @@ public class MyOrdersPageTests : LocalizedTestContext
         Services.AddSingleton(menuDataServiceMock.Object);
         Services.AddSingleton(orderDataServiceMock.Object);
 
-        return RenderComponent<MyOrders>();
+        return Render<MyOrders>();
     }
 
     private static UserOrderItemDto CreateItem(

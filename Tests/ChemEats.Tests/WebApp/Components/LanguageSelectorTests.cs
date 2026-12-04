@@ -17,7 +17,7 @@ public class LanguageSelectorTests : LocalizedTestContext
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("bg-BG");
-            IRenderedComponent<LanguageSelector> component = RenderComponent<LanguageSelector>();
+            IRenderedComponent<LanguageSelector> component = Render<LanguageSelector>();
 
             IElement englishButton = component.FindAll("button").Single(button => button.TextContent == "EN");
             englishButton.Click();
@@ -37,7 +37,7 @@ public class LanguageSelectorTests : LocalizedTestContext
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("bg-BG");
-            IRenderedComponent<LanguageSelector> component = RenderComponent<LanguageSelector>();
+            IRenderedComponent<LanguageSelector> component = Render<LanguageSelector>();
 
             IElement bulgarianButton = component.FindAll("button").Single(button => button.TextContent == "БГ");
             Assert.Contains("btn-primary", bulgarianButton.ClassList);

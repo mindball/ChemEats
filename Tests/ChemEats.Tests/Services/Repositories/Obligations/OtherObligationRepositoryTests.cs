@@ -232,6 +232,25 @@ public sealed class OtherObligationRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task GetOutstandingSummariesAsync_WhenSeveralTypes_ShouldSplitByTypeIncludingDeletedTypes()
+    {
+        await SeedUsersAsync();
+        await SeedObligationsAsync(
+            CreateObligation("user-1", 10m),
+            CreateObligation("user-1", 2.5m),
+            TestDataFactory.CreateObligation("user-1", _keyboard, 30m, null, "admin-id"));
+        await new ObligationTypeRepository(_context).SoftDeleteAsync(_keyboard.Id);
+
+        IReadOnlyList<EmployeeObligationSummary> result = await _repository.GetOutstandingSummariesAsync(null);
+
+        EmployeeObligationSummary summary = Assert.Single(result);
+        Assert.Equal(42.5m, summary.Amount);
+        Assert.Equal(2, summary.ByType.Count);
+        Assert.Contains(new ExpenseTypeSummary(_toner.Name, 2, 12.5m), summary.ByType);
+        Assert.Contains(new ExpenseTypeSummary(_keyboard.Name, 1, 30m), summary.ByType);
+    }
+
+    [Fact]
     public async Task GetOutstandingSummariesAsync_WhenUserIdIsSet_ShouldReturnOnlyThatUser()
     {
         await SeedUsersAsync();

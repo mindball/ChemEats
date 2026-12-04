@@ -25,11 +25,11 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
 
         Services.AddSingleton(orderDataServiceMock.Object);
 
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() =>
         {
-            IRefreshableElementCollection<IElement> rows = component.FindAll("tbody tr");
+            IReadOnlyList<IElement> rows = component.FindAll("tbody tr");
             Assert.Equal(2, rows.Count);
             Assert.Contains("Alpha User", rows[0].TextContent);
             Assert.Contains("Beta User", rows[1].TextContent);
@@ -49,7 +49,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
 
         Services.AddSingleton(orderDataServiceMock.Object);
 
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() =>
         {
@@ -71,7 +71,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
         Services.AddSingleton(orderDataServiceMock.Object);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(AdminPaymentsSummaryBase.PageUrl(startDate, endDate));
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() =>
             Assert.Contains("Period: 01.09.2026 – 30.09.2026", component.Find(".outstanding-period").TextContent));
@@ -87,15 +87,14 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
 
         Services.AddSingleton(orderDataServiceMock.Object);
 
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() =>
         {
             IElement row = component.Find("tbody tr");
             List<string> cells = row.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()).ToList();
             Assert.Contains("(2)", cells[3]);
-            Assert.Equal("—", cells[4]);
-            Assert.Contains("12", cells[5]);
+            Assert.Contains("12", cells[4]);
         });
     }
 
@@ -107,12 +106,13 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
 
         Mock<IOrderDataService> orderDataServiceMock = new();
         orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(startDate, endDate, null))
-            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, OtherUnpaidCount: 2, OtherAmount: 25m)]);
+            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, OtherUnpaidCount: 2, OtherAmount: 25m,
+                OtherByType: [new ExpenseTypeSummaryDto("Такса GSM", 2, 25m)])]);
 
         Services.AddSingleton(orderDataServiceMock.Object);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(AdminPaymentsSummaryBase.PageUrl(startDate, endDate));
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() =>
         {
@@ -126,15 +126,47 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
     }
 
     [Fact]
+    public void AdminPaymentsSummary_WhenSeveralExpenseTypes_ShouldRenderAndSumOneColumnPerType()
+    {
+        Mock<IOrderDataService> orderDataServiceMock = new();
+        orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), null))
+            .ReturnsAsync([
+                new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, OtherUnpaidCount: 2, OtherAmount: 25m,
+                    OtherByType: [new ExpenseTypeSummaryDto("Такса GSM", 1, 5m), new ExpenseTypeSummaryDto("Стари задължения", 1, 20m)]),
+                new EmployeeOutstandingSummaryDto("u2", "Beta User", 0, 0m, 0m, 0m, OtherUnpaidCount: 1, OtherAmount: 6m,
+                    OtherByType: [new ExpenseTypeSummaryDto("Такса GSM", 1, 6m)])
+            ]);
+
+        Services.AddSingleton(orderDataServiceMock.Object);
+
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
+
+        component.WaitForAssertion(() =>
+        {
+            Assert.Equal(["Стари задължения", "Такса GSM"], component.FindAll("th.expense-type-column").Select(th => th.TextContent.Trim()));
+
+            List<string> betaCells = component.FindAll("tbody tr")[1].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()).ToList();
+            Assert.Equal("—", betaCells[4]);
+            Assert.Contains("6", betaCells[5]);
+
+            List<string> totals = component.Find("tfoot tr").QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()).ToList();
+            Assert.Contains("20", totals[4]);
+            Assert.Contains("11", totals[5]);
+            Assert.Contains("38", totals[6]);
+        });
+    }
+
+    [Fact]
     public void AdminPaymentsSummary_WhenEmployeeOwesOnlyOtherObligations_ShouldNotShowPayButton()
     {
         Mock<IOrderDataService> orderDataServiceMock = new();
         orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), null))
-            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 0, 0m, 0m, 0m, OtherUnpaidCount: 1, OtherAmount: 9m)]);
+            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 0, 0m, 0m, 0m, OtherUnpaidCount: 1, OtherAmount: 9m,
+                OtherByType: [new ExpenseTypeSummaryDto("Такса GSM", 1, 9m)])]);
 
         Services.AddSingleton(orderDataServiceMock.Object);
 
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() =>
         {
@@ -159,7 +191,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
         JSInterop.Setup<bool>("confirm", _ => true).SetResult(true);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(AdminPaymentsSummaryBase.PageUrl(startDate, endDate));
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() => component.Find("button.pay-row-button").Click());
 
@@ -181,7 +213,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
         Services.AddSingleton(orderDataServiceMock.Object);
         JSInterop.Setup<bool>("confirm", _ => true).SetResult(false);
 
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() => component.Find("button.pay-row-button").Click());
 
@@ -202,7 +234,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
         JSInterop.Setup<bool>("confirm", _ => true).SetResult(true);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(AdminPaymentsSummaryBase.AllDatesPageUrl);
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() =>
             Assert.Contains("Period: All dates", component.Find(".outstanding-period").TextContent));
@@ -229,7 +261,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
         Services.AddSingleton(orderDataServiceMock.Object);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(AdminPaymentsSummaryBase.PageUrl(startDate, endDate));
-        IRenderedComponent<AdminPaymentsSummary> component = RenderComponent<AdminPaymentsSummary>();
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() => component.Find("button.btn-outline-primary").Click());
 

@@ -525,8 +525,8 @@ public class AdminOrdersEndpointsTests
                 null,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([
-                new EmployeeObligationSummary("user-1", "Alpha User", 1, 9m),
-                new EmployeeObligationSummary("user-2", "Beta User", 2, 15.5m)
+                new EmployeeObligationSummary("user-1", "Alpha User", 1, 9m, [new ExpenseTypeSummary("GSM", 1, 9m)]),
+                new EmployeeObligationSummary("user-2", "Beta User", 2, 15.5m, [new ExpenseTypeSummary("GSM", 1, 5.5m), new ExpenseTypeSummary(null, 1, 10m)])
             ]);
 
         Mock<ISettingsRepository> settingsRepositoryMock = new();
@@ -556,7 +556,11 @@ public class AdminOrdersEndpointsTests
         [
             new EmployeeOutstandingSummaryDto("user-1", "Alpha User", 0, 0m, 0m, 0m, 0, 0m, 1, 9m),
             new EmployeeOutstandingSummaryDto("user-2", "Beta User", 2, 20m, 3m, 17m, 0, 0m, 2, 15.5m)
-        ], okResult.Value);
+        ], okResult.Value!.Select(dto => dto with { OtherByType = null }));
+        Assert.Equal([new ExpenseTypeSummaryDto("GSM", 1, 9m)], okResult.Value![0].OtherByType);
+        Assert.Equal(
+            [new ExpenseTypeSummaryDto("GSM", 1, 5.5m), new ExpenseTypeSummaryDto(null, 1, 10m)],
+            okResult.Value[1].OtherByType);
         obligationRepositoryMock.VerifyAll();
     }
 

@@ -28,7 +28,7 @@ public class SupplierFormTests : LocalizedTestContext
             new EmployeeDto("u2", "User Two", "u2@cpachem.com", "U2")
         ];
 
-        IRenderedComponent<SupplierForm> component = RenderComponent<SupplierForm>(parameters => parameters
+        IRenderedComponent<SupplierForm> component = Render<SupplierForm>(parameters => parameters
             .Add(parameter => parameter.Supplier, supplier)
             .Add(parameter => parameter.AvailableUsers, employees));
 
@@ -43,7 +43,7 @@ public class SupplierFormTests : LocalizedTestContext
     {
         UpdateSupplierDto supplier = new() { Name = "Supplier One", VatNumber = "BG123" };
 
-        IRenderedComponent<SupplierForm> component = RenderComponent<SupplierForm>(parameters => parameters
+        IRenderedComponent<SupplierForm> component = Render<SupplierForm>(parameters => parameters
             .Add(parameter => parameter.Supplier, supplier)
             .Add(parameter => parameter.IsSubmitting, true)
             .Add(parameter => parameter.SubmitButtonText, "Updating...")
@@ -61,7 +61,7 @@ public class SupplierFormTests : LocalizedTestContext
         UpdateSupplierDto supplier = new() { Name = "Supplier One", VatNumber = "BG123" };
         bool callbackInvoked = false;
 
-        IRenderedComponent<SupplierForm> component = RenderComponent<SupplierForm>(parameters => parameters
+        IRenderedComponent<SupplierForm> component = Render<SupplierForm>(parameters => parameters
             .Add(parameter => parameter.Supplier, supplier)
             .Add(parameter => parameter.OnValidSubmit, EventCallback.Factory.Create(this, () => callbackInvoked = true)));
 
@@ -75,7 +75,7 @@ public class SupplierFormTests : LocalizedTestContext
     {
         UpdateSupplierDto supplier = new() { Name = "Supplier One", VatNumber = "BG123" };
 
-        IRenderedComponent<SupplierForm> component = RenderComponent<SupplierForm>(parameters => parameters
+        IRenderedComponent<SupplierForm> component = Render<SupplierForm>(parameters => parameters
             .Add(parameter => parameter.Supplier, supplier)
             .Add(parameter => parameter.SuccessMessage, "Saved successfully")
             .Add(parameter => parameter.ErrorMessage, "Validation failed"));

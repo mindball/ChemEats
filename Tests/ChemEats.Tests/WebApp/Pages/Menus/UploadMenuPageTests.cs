@@ -17,7 +17,7 @@ public class UploadMenuPageTests : LocalizedTestContext
     [Fact]
     public void UploadMenu_WhenAuthorized_ShouldRenderCreateMenuUi()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("supervisor-user");
         authorizationContext.SetRoles("Supervisor");
 
@@ -30,7 +30,7 @@ public class UploadMenuPageTests : LocalizedTestContext
         Services.AddSingleton(menuDataServiceMock.Object);
         Services.AddSingleton(supplierDataServiceMock.Object);
 
-        IRenderedComponent<UploadMenu> component = RenderComponent<UploadMenu>();
+        IRenderedComponent<UploadMenu> component = Render<UploadMenu>();
 
         component.WaitForAssertion(() =>
         {

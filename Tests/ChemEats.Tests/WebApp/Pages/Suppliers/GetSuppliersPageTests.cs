@@ -18,7 +18,7 @@ public class GetSuppliersPageTests : LocalizedTestContext
     [Fact]
     public void GetSuppliers_WhenAuthorizedAdminAndDataExists_ShouldRenderSuppliersTable()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("admin-user");
         authorizationContext.SetRoles("Admin");
 
@@ -41,7 +41,7 @@ public class GetSuppliersPageTests : LocalizedTestContext
         Services.AddSingleton(supplierServiceMock.Object);
         Services.AddSingleton(jsRuntimeMock.Object);
 
-        IRenderedComponent<GetSuppliers> component = RenderComponent<GetSuppliers>();
+        IRenderedComponent<GetSuppliers> component = Render<GetSuppliers>();
 
         component.WaitForAssertion(() =>
         {
@@ -53,7 +53,7 @@ public class GetSuppliersPageTests : LocalizedTestContext
     [Fact]
     public void GetSuppliers_WhenAuthorizedAdminAndNoData_ShouldRenderLoadingState()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("admin-user");
         authorizationContext.SetRoles("Admin");
 
@@ -67,7 +67,7 @@ public class GetSuppliersPageTests : LocalizedTestContext
         Services.AddSingleton(supplierServiceMock.Object);
         Services.AddSingleton(jsRuntimeMock.Object);
 
-        IRenderedComponent<GetSuppliers> component = RenderComponent<GetSuppliers>();
+        IRenderedComponent<GetSuppliers> component = Render<GetSuppliers>();
 
         component.WaitForAssertion(() =>
         {
@@ -78,7 +78,7 @@ public class GetSuppliersPageTests : LocalizedTestContext
     [Fact]
     public void GetSuppliers_WhenNotAuthorized_ShouldRedirectToLogin()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetNotAuthorized();
 
         Mock<ISupplierDataService> supplierServiceMock = new();
@@ -89,7 +89,7 @@ public class GetSuppliersPageTests : LocalizedTestContext
 
         NavigationManager navigationManager = Services.GetRequiredService<NavigationManager>();
 
-        RenderComponent<GetSuppliers>();
+        Render<GetSuppliers>();
 
         Assert.Contains("Account/Login", navigationManager.Uri, StringComparison.OrdinalIgnoreCase);
     }

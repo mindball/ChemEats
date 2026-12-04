@@ -360,8 +360,8 @@
   <data name="Employees with unpaid amounts ({0})" xml:space="preserve">
     <value>Служители с неплатени суми ({0})</value>
   </data>
-  <data name="Employees with unpaid orders:" xml:space="preserve">
-    <value>Служители с неплатени поръчки:</value>
+  <data name="Employees with unpaid amounts:" xml:space="preserve">
+    <value>Служители с неплатени суми:</value>
   </data>
   <data name="Employees:" xml:space="preserve">
     <value>Служители:</value>
@@ -1494,20 +1494,17 @@
   <data name="Food (earlier)" xml:space="preserve">
     <value>Храна (преди периода)</value>
   </data>
-  <data name="GSM / other" xml:space="preserve">
-    <value>GSM / други</value>
-  </data>
   <data name="Pay food" xml:space="preserve">
     <value>Плати храната</value>
   </data>
   <data name="Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid." xml:space="preserve">
     <value>„Храна (преди периода)“ е неплатената храна преди началната дата. „Плати храната“ урежда само храната до крайната дата; GSM таксите остават неплатени.</value>
   </data>
-  <data name="GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page." xml:space="preserve">
-    <value>„GSM / други“ са неплатените GSM такси и други задължения до крайната дата; плащат се отделно от страницата „Други задължения“.</value>
+  <data name="The other expenses are unpaid amounts up to the end date, one column per expense type; they are paid separately on the Other Obligations page." xml:space="preserve">
+    <value>Другите разходи са неплатените суми до крайната дата, по една колона за всеки вид разход; плащат се отделно от страницата „Други задължения“.</value>
   </data>
-  <data name="Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date." xml:space="preserve">
-    <value>„Храна“ е храната за периода след фирмената дотация; „Храна (преди периода)“ е неплатената храна преди началната дата. „GSM / други“ са неплатените GSM такси и други задължения до крайната дата.</value>
+  <data name="Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. The other expenses are unpaid amounts up to the end date, one column per expense type." xml:space="preserve">
+    <value>„Храна“ е храната за периода след фирмената дотация; „Храна (преди периода)“ е неплатената храна преди началната дата. Другите разходи са неплатените суми до крайната дата, по една колона за всеки вид разход.</value>
   </data>
   <data name="Add fee" xml:space="preserve">
     <value>Въведи такса</value>

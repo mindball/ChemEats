@@ -26,10 +26,7 @@ public class MyObligationsBase : LocalizedComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        // Default: current month, the same period the payments are made for
-        StartDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        EndDate = StartDate.Value.AddMonths(1).AddDays(-1);
-
+        // No default period: a new obligation must show up whatever date the admin gave it
         await LoadObligationsAsync();
     }
 
@@ -47,7 +44,12 @@ public class MyObligationsBase : LocalizedComponentBase
 
         try
         {
-            Obligations = await ObligationDataService.GetMyObligationsAsync(StartDate, EndDate);
+            List<OtherObligationDto>? obligations = await ObligationDataService.GetMyObligationsAsync(StartDate, EndDate);
+
+            Obligations = obligations?
+                .OrderByDescending(IsUnpaid)
+                .ThenByDescending(o => o.Date)
+                .ToList();
 
             if (Obligations is null)
                 ErrorMessage = L["Failed to load your obligations. Please try again."];

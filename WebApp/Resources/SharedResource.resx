@@ -360,8 +360,8 @@
   <data name="Employees with unpaid amounts ({0})" xml:space="preserve">
     <value>Employees with unpaid amounts ({0})</value>
   </data>
-  <data name="Employees with unpaid orders:" xml:space="preserve">
-    <value>Employees with unpaid orders:</value>
+  <data name="Employees with unpaid amounts:" xml:space="preserve">
+    <value>Employees with unpaid amounts:</value>
   </data>
   <data name="Employees:" xml:space="preserve">
     <value>Employees:</value>
@@ -1494,20 +1494,17 @@
   <data name="Food (earlier)" xml:space="preserve">
     <value>Food (earlier)</value>
   </data>
-  <data name="GSM / other" xml:space="preserve">
-    <value>GSM / other</value>
-  </data>
   <data name="Pay food" xml:space="preserve">
     <value>Pay food</value>
   </data>
   <data name="Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid." xml:space="preserve">
     <value>Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid.</value>
   </data>
-  <data name="GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page." xml:space="preserve">
-    <value>GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page.</value>
+  <data name="The other expenses are unpaid amounts up to the end date, one column per expense type; they are paid separately on the Other Obligations page." xml:space="preserve">
+    <value>The other expenses are unpaid amounts up to the end date, one column per expense type; they are paid separately on the Other Obligations page.</value>
   </data>
-  <data name="Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date." xml:space="preserve">
-    <value>Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. GSM / other is unpaid GSM fees and other non-food obligations up to the end date.</value>
+  <data name="Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. The other expenses are unpaid amounts up to the end date, one column per expense type." xml:space="preserve">
+    <value>Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. The other expenses are unpaid amounts up to the end date, one column per expense type.</value>
   </data>
   <data name="Add fee" xml:space="preserve">
     <value>Add fee</value>
