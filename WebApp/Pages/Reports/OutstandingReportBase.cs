@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Shared.DTOs.Obligations;
 using Shared.DTOs.Orders;
 using WebApp.Pages.AdminPanel;
+using WebApp.Services.Obligations;
 using WebApp.Services.Orders;
 using WebApp.Infrastructure.Localization;
 
@@ -15,6 +17,7 @@ public class OutstandingReportBase : LocalizedComponentBase
         $"/reports/outstanding?startDate={startDate:yyyy-MM-dd}&endDate={endDate:yyyy-MM-dd}";
 
     [Inject] protected IOrderDataService OrderDataService { get; set; } = null!;
+    [Inject] protected IObligationTypeDataService ObligationTypeDataService { get; set; } = null!;
     [Inject] protected IJSRuntime JsRuntime { get; set; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
 
@@ -25,6 +28,7 @@ public class OutstandingReportBase : LocalizedComponentBase
     protected bool IsAllDates => AllDates == true;
 
     protected List<EmployeeOutstandingSummaryDto>? Summaries { get; private set; }
+    protected List<ObligationTypeDto>? ExpenseTypes { get; private set; }
     protected bool IsLoading { get; private set; }
     protected string? ErrorMessage { get; private set; }
     protected DateTime GeneratedAt { get; private set; }
@@ -34,7 +38,7 @@ public class OutstandingReportBase : LocalizedComponentBase
     protected decimal TotalNetAmount => Summaries?.Sum(s => s.NetAmount) ?? 0m;
     protected decimal TotalEarlierNetAmount => Summaries?.Sum(s => s.EarlierNetAmount) ?? 0m;
     protected decimal TotalOtherAmount => Summaries?.Sum(s => s.OtherAmount) ?? 0m;
-    protected IReadOnlyList<string?> ExpenseTypeNames => ExpenseTypeColumns.GetTypeNames(Summaries);
+    protected IReadOnlyList<string?> ExpenseTypeNames => ExpenseTypeColumns.GetTypeNames(Summaries, ExpenseTypes);
     protected decimal GrandTotalDue => TotalNetAmount + TotalEarlierNetAmount + TotalOtherAmount;
 
     protected static decimal TotalDue(EmployeeOutstandingSummaryDto summary) =>
@@ -79,6 +83,7 @@ public class OutstandingReportBase : LocalizedComponentBase
 
         try
         {
+            ExpenseTypes = await ObligationTypeDataService.GetObligationTypesAsync();
             Summaries = IsAllDates
                 ? await OrderDataService.GetAllOutstandingAsync()
                 : await OrderDataService.GetOutstandingSummaryAsync(StartDate!.Value, EndDate!.Value);

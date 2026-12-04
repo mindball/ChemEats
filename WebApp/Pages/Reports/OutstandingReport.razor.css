@@ -2,19 +2,19 @@
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
-    max-width: 210mm;
+    max-width: 297mm;
     margin: 1rem auto;
     padding: 0 1rem;
 }
 
 .report-message {
-    max-width: 210mm;
+    max-width: 297mm;
     margin: 1rem auto;
 }
 
 .report-sheet {
-    max-width: 210mm;
-    min-height: 297mm;
+    max-width: 297mm;
+    min-height: 210mm;
     margin: 0 auto 2rem;
     padding: 20mm;
     background: #fff;

@@ -1,14 +1,18 @@
+using Shared.DTOs.Obligations;
 using Shared.DTOs.Orders;
 
 namespace WebApp.Pages.AdminPanel;
 
-// One column per expense type that somebody owes; shared by the outstanding summary and its printable report.
+// One column per expense type, plus deleted types somebody still owes; shared by the outstanding summary and its printable report.
 public static class ExpenseTypeColumns
 {
-    public static List<string?> GetTypeNames(IEnumerable<EmployeeOutstandingSummaryDto>? summaries) =>
+    public static List<string?> GetTypeNames(
+        IEnumerable<EmployeeOutstandingSummaryDto>? summaries,
+        IEnumerable<ObligationTypeDto>? expenseTypes) =>
         (summaries ?? [])
             .SelectMany(summary => summary.OtherByType ?? [])
             .Select(expense => expense.TypeName)
+            .Concat((expenseTypes ?? []).Select(type => (string?)type.Name))
             .Distinct()
             .OrderBy(name => name is null)
             .ThenBy(name => name, StringComparer.CurrentCultureIgnoreCase)

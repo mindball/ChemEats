@@ -5,8 +5,11 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Shared.Common.Enums;
+using Shared.DTOs.Obligations;
 using Shared.DTOs.Orders;
 using WebApp.Pages.Reports;
+using WebApp.Services.Obligations;
 using WebApp.Services.Orders;
 
 namespace ChemEats.Tests.WebApp.Pages.Reports;
@@ -17,10 +20,12 @@ public class OutstandingReportPageTests : LocalizedTestContext
     private static readonly DateTime EndDate = new(2026, 10, 24);
 
     private readonly Mock<IOrderDataService> _orderDataServiceMock = new();
+    private readonly Mock<IObligationTypeDataService> _obligationTypeDataServiceMock = new();
 
     public OutstandingReportPageTests()
     {
         Services.AddSingleton(_orderDataServiceMock.Object);
+        Services.AddSingleton(_obligationTypeDataServiceMock.Object);
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 
@@ -94,6 +99,25 @@ public class OutstandingReportPageTests : LocalizedTestContext
         IReadOnlyList<IElement> signatureCells = component.FindAll("table.report-table tbody td.col-signature");
         Assert.Equal(2, signatureCells.Count);
         Assert.All(signatureCells, cell => Assert.Empty(cell.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void OutstandingReport_WhenNobodyOwesAnExpenseType_ShouldStillRenderItsColumnAndPrintInLandscape()
+    {
+        _obligationTypeDataServiceMock.Setup(service => service.GetObligationTypesAsync())
+            .ReturnsAsync([
+                new ObligationTypeDto(Guid.NewGuid(), "Такса GSM", ObligationIdentifierKindDto.None),
+                new ObligationTypeDto(Guid.NewGuid(), "Паркинг", ObligationIdentifierKindDto.None)
+            ]);
+        _orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(StartDate, EndDate))
+            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Иван Петров", 3, 30m, 6m, 24m)]);
+
+        IRenderedComponent<OutstandingReport> component = RenderReport(StartDate, EndDate);
+
+        string header = component.Find("table.report-table thead").TextContent;
+        Assert.Contains("Паркинг", header);
+        Assert.Contains("Такса GSM", header);
+        Assert.Contains("@page { size: A4 landscape; }", component.Markup);
     }
 
     [Fact]

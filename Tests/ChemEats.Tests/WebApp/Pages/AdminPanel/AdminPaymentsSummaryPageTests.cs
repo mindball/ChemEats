@@ -5,14 +5,46 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Shared.Common.Enums;
+using Shared.DTOs.Obligations;
 using Shared.DTOs.Orders;
 using WebApp.Pages.AdminPanel;
+using WebApp.Services.Obligations;
 using WebApp.Services.Orders;
 
 namespace ChemEats.Tests.WebApp.Pages.AdminPanel;
 
 public class AdminPaymentsSummaryPageTests : LocalizedTestContext
 {
+    private readonly Mock<IObligationTypeDataService> _obligationTypeDataServiceMock = new();
+
+    public AdminPaymentsSummaryPageTests()
+    {
+        Services.AddSingleton(_obligationTypeDataServiceMock.Object);
+    }
+
+    [Fact]
+    public void AdminPaymentsSummary_WhenNobodyOwesAnExpenseType_ShouldStillRenderItsColumn()
+    {
+        _obligationTypeDataServiceMock.Setup(service => service.GetObligationTypesAsync())
+            .ReturnsAsync([
+                new ObligationTypeDto(Guid.NewGuid(), "Такса GSM", ObligationIdentifierKindDto.None),
+                new ObligationTypeDto(Guid.NewGuid(), "Паркинг", ObligationIdentifierKindDto.None)
+            ]);
+        Mock<IOrderDataService> orderDataServiceMock = new();
+        orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), null))
+            .ReturnsAsync([
+                new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, OtherUnpaidCount: 1, OtherAmount: 5m,
+                    OtherByType: [new ExpenseTypeSummaryDto("Такса GSM", 1, 5m)])
+            ]);
+        Services.AddSingleton(orderDataServiceMock.Object);
+
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
+
+        component.WaitForAssertion(() =>
+            Assert.Equal(["Паркинг", "Такса GSM"], component.FindAll("th.expense-type-column").Select(th => th.TextContent.Trim())));
+    }
+
     [Fact]
     public void AdminPaymentsSummary_WhenSummariesLoaded_ShouldRenderEmployeeRowsAndGrandTotal()
     {
