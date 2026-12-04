@@ -1365,11 +1365,11 @@
   <data name="{0} obligations marked as paid. Total: {1}" xml:space="preserve">
     <value>{0} obligations marked as paid. Total: {1}</value>
   </data>
-  <data name="{0} unpaid other obligations - paid separately" xml:space="preserve">
-    <value>{0} unpaid other obligations - paid separately</value>
+  <data name="{0} unpaid other obligations" xml:space="preserve">
+    <value>{0} unpaid other obligations</value>
   </data>
-  <data name="{0}: {1} orders marked as paid. Total: {2}" xml:space="preserve">
-    <value>{0}: {1} orders marked as paid. Total: {2}</value>
+  <data name="{0}: everything is marked as paid. Total: {1}" xml:space="preserve">
+    <value>{0}: everything is marked as paid. Total: {1}</value>
   </data>
   <data name="{0}h {1}m left" xml:space="preserve">
     <value>{0}h {1}m left</value>
@@ -1494,14 +1494,14 @@
   <data name="Food (earlier)" xml:space="preserve">
     <value>Food (earlier)</value>
   </data>
-  <data name="Pay food" xml:space="preserve">
-    <value>Pay food</value>
+  <data name="Pay all" xml:space="preserve">
+    <value>Pay all</value>
   </data>
-  <data name="Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid." xml:space="preserve">
-    <value>Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid.</value>
+  <data name="Food (earlier) is unpaid food before the start date. Pay all settles the whole Total Due: food and all other expenses up to the end date." xml:space="preserve">
+    <value>Food (earlier) is unpaid food before the start date. Pay all settles the whole Total Due: food and all other expenses up to the end date.</value>
   </data>
-  <data name="The other expenses are unpaid amounts up to the end date, one column per expense type; they are paid separately on the Other Obligations page." xml:space="preserve">
-    <value>The other expenses are unpaid amounts up to the end date, one column per expense type; they are paid separately on the Other Obligations page.</value>
+  <data name="The other expenses are unpaid amounts up to the end date, one column per expense type." xml:space="preserve">
+    <value>The other expenses are unpaid amounts up to the end date, one column per expense type.</value>
   </data>
   <data name="Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. The other expenses are unpaid amounts up to the end date, one column per expense type." xml:space="preserve">
     <value>Food is the food for the period after the company portion; Food (earlier) is unpaid food before the start date. The other expenses are unpaid amounts up to the end date, one column per expense type.</value>
@@ -1520,5 +1520,14 @@
   </data>
   <data name="Signature" xml:space="preserve">
     <value>Signature</value>
+  </data>
+  <data name="Payment for {0}" xml:space="preserve">
+    <value>Payment for {0}</value>
+  </data>
+  <data name="Pay {0}" xml:space="preserve">
+    <value>Pay {0}</value>
+  </data>
+  <data name="Only the food of {0} was paid ({1}). Paying the other expenses failed, please try again." xml:space="preserve">
+    <value>Only the food of {0} was paid ({1}). Paying the other expenses failed, please try again.</value>
   </data>
 </root>

@@ -17,10 +17,12 @@ namespace ChemEats.Tests.WebApp.Pages.AdminPanel;
 public class AdminPaymentsSummaryPageTests : LocalizedTestContext
 {
     private readonly Mock<IObligationTypeDataService> _obligationTypeDataServiceMock = new();
+    private readonly Mock<IObligationDataService> _obligationDataServiceMock = new();
 
     public AdminPaymentsSummaryPageTests()
     {
         Services.AddSingleton(_obligationTypeDataServiceMock.Object);
+        Services.AddSingleton(_obligationDataServiceMock.Object);
     }
 
     [Fact]
@@ -189,7 +191,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
     }
 
     [Fact]
-    public void AdminPaymentsSummary_WhenEmployeeOwesOnlyOtherObligations_ShouldNotShowPayButton()
+    public void AdminPaymentsSummary_WhenEmployeeOwesOnlyOtherObligations_ShouldPayOnlyThem()
     {
         Mock<IOrderDataService> orderDataServiceMock = new();
         orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), null))
@@ -203,36 +205,99 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
         component.WaitForAssertion(() =>
         {
             Assert.Single(component.FindAll("a.other-obligations-link"));
-            Assert.Empty(component.FindAll("button.pay-row-button"));
+            Assert.Single(component.FindAll("button.pay-row-button"));
         });
+
+        component.Find("button.pay-row-button").Click();
+        component.Find("button.confirm-payment-button").Click();
+
+        _obligationDataServiceMock.Verify(service => service.PayAllUnpaidAsync(It.Is<ObligationPayAllRequestDto>(r => r.UserId == "u1")), Times.Once);
+        orderDataServiceMock.Verify(service => service.PayAllUnpaidAsync(It.IsAny<PayAllUnpaidRequestDto>()), Times.Never);
     }
 
     [Fact]
-    public void PayButton_WhenConfirmed_ShouldPayEmployeeUpToLoadedEndDateAndReload()
+    public void PayButton_WhenConfirmed_ShouldPayFoodAndOtherObligationsUpToLoadedEndDateAndReload()
     {
         DateTime startDate = new(2026, 9, 1);
         DateTime endDate = new(2026, 9, 30);
 
         Mock<IOrderDataService> orderDataServiceMock = new();
         orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(startDate, endDate, null))
-            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, 1, 4m)]);
+            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, 1, 4m, 2, 25m,
+                [new ExpenseTypeSummaryDto("Такса GSM", 2, 25m)])]);
         orderDataServiceMock.Setup(service => service.PayAllUnpaidAsync(new PayAllUnpaidRequestDto("u1", endDate)))
             .ReturnsAsync(new OrderPayResponseDto(2, 11m));
+        _obligationDataServiceMock.Setup(service => service.PayAllUnpaidAsync(new ObligationPayAllRequestDto("u1", endDate)))
+            .ReturnsAsync(new ObligationPayResponseDto(2, 25m));
 
         Services.AddSingleton(orderDataServiceMock.Object);
-        JSInterop.Setup<bool>("confirm", _ => true).SetResult(true);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(AdminPaymentsSummaryBase.PageUrl(startDate, endDate));
         IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() => component.Find("button.pay-row-button").Click());
 
+        Assert.Contains("36", component.Find(".payment-total").TextContent);
+        Assert.Contains("Такса GSM", component.Find(".payment-dialog").TextContent);
+        orderDataServiceMock.Verify(service => service.PayAllUnpaidAsync(It.IsAny<PayAllUnpaidRequestDto>()), Times.Never);
+
+        component.Find("button.confirm-payment-button").Click();
+
         component.WaitForAssertion(() =>
         {
-            Assert.Contains("Alpha User: 2 orders marked as paid", component.Find(".alert-success").TextContent);
+            string message = component.Find(".alert-success").TextContent;
+            Assert.Contains("Alpha User: everything is marked as paid", message);
+            Assert.Contains("36", message);
+            Assert.Empty(component.FindAll(".payment-dialog"));
+            _obligationDataServiceMock.Verify(service => service.PayAllUnpaidAsync(new ObligationPayAllRequestDto("u1", endDate)), Times.Once);
             orderDataServiceMock.Verify(service => service.PayAllUnpaidAsync(new PayAllUnpaidRequestDto("u1", endDate)), Times.Once);
             orderDataServiceMock.Verify(service => service.GetOutstandingSummaryAsync(startDate, endDate, null), Times.Exactly(2));
         });
+    }
+
+    [Fact]
+    public void PayButton_WhenOtherObligationsFail_ShouldReportThatOnlyFoodWasPaidAndReload()
+    {
+        Mock<IOrderDataService> orderDataServiceMock = new();
+        orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), null))
+            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, OtherUnpaidCount: 1, OtherAmount: 25m)]);
+        orderDataServiceMock.Setup(service => service.PayAllUnpaidAsync(It.IsAny<PayAllUnpaidRequestDto>()))
+            .ReturnsAsync(new OrderPayResponseDto(1, 7m));
+        _obligationDataServiceMock.Setup(service => service.PayAllUnpaidAsync(It.IsAny<ObligationPayAllRequestDto>()))
+            .ThrowsAsync(new HttpRequestException("offline"));
+
+        Services.AddSingleton(orderDataServiceMock.Object);
+
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
+
+        component.WaitForAssertion(() => component.Find("button.pay-row-button").Click());
+        component.Find("button.confirm-payment-button").Click();
+
+        component.WaitForAssertion(() =>
+            Assert.Contains("Only the food of Alpha User was paid", component.Find(".alert-danger").TextContent));
+        Assert.Empty(component.FindAll(".alert-success"));
+        orderDataServiceMock.Verify(
+            service => service.GetOutstandingSummaryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), null),
+            Times.Exactly(2));
+    }
+
+    [Fact]
+    public void PayButton_WhenFoodFails_ShouldNotPayOtherObligations()
+    {
+        Mock<IOrderDataService> orderDataServiceMock = new();
+        orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), null))
+            .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m, OtherUnpaidCount: 1, OtherAmount: 25m)]);
+
+        Services.AddSingleton(orderDataServiceMock.Object);
+
+        IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
+
+        component.WaitForAssertion(() => component.Find("button.pay-row-button").Click());
+        component.Find("button.confirm-payment-button").Click();
+
+        component.WaitForAssertion(() =>
+            Assert.Contains("Failed to process the payment for Alpha User", component.Find(".alert-danger").TextContent));
+        _obligationDataServiceMock.Verify(service => service.PayAllUnpaidAsync(It.IsAny<ObligationPayAllRequestDto>()), Times.Never);
     }
 
     [Fact]
@@ -243,11 +308,11 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
             .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Alpha User", 1, 10m, 3m, 7m)]);
 
         Services.AddSingleton(orderDataServiceMock.Object);
-        JSInterop.Setup<bool>("confirm", _ => true).SetResult(false);
 
         IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
 
         component.WaitForAssertion(() => component.Find("button.pay-row-button").Click());
+        component.Find("button.cancel-payment-button").Click();
 
         orderDataServiceMock.Verify(service => service.PayAllUnpaidAsync(It.IsAny<PayAllUnpaidRequestDto>()), Times.Never);
         Assert.Empty(component.FindAll(".alert-success"));
@@ -263,7 +328,6 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
             .ReturnsAsync(new OrderPayResponseDto(3, 30m));
 
         Services.AddSingleton(orderDataServiceMock.Object);
-        JSInterop.Setup<bool>("confirm", _ => true).SetResult(true);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(AdminPaymentsSummaryBase.AllDatesPageUrl);
         IRenderedComponent<AdminPaymentsSummary> component = Render<AdminPaymentsSummary>();
@@ -272,6 +336,7 @@ public class AdminPaymentsSummaryPageTests : LocalizedTestContext
             Assert.Contains("Period: All dates", component.Find(".outstanding-period").TextContent));
 
         component.Find("button.pay-row-button").Click();
+        component.Find("button.confirm-payment-button").Click();
 
         component.WaitForAssertion(() =>
             orderDataServiceMock.Verify(service => service.PayAllUnpaidAsync(new PayAllUnpaidRequestDto("u1", null)), Times.Once));
