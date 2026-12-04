@@ -20,7 +20,7 @@ public class LoginTests : LocalizedTestContext
         HttpClient httpClient = CreateHttpClient(new HttpResponseMessage(HttpStatusCode.Unauthorized));
         ConfigureLoginDependencies(httpClient);
 
-        IRenderedComponent<Login> component = RenderComponent<Login>();
+        IRenderedComponent<Login> component = Render<Login>();
 
         component.Find("input#Input\\.UserName").Change("wrong-user");
         component.Find("input#Input\\.Password").Change("wrong-pass");
@@ -48,7 +48,7 @@ public class LoginTests : LocalizedTestContext
 
         NavigationManager navigationManager = Services.GetRequiredService<NavigationManager>();
 
-        IRenderedComponent<Login> component = RenderComponent<Login>();
+        IRenderedComponent<Login> component = Render<Login>();
         component.Find("input#Input\\.UserName").Change("mm");
         component.Find("input#Input\\.Password").Change("mm");
         component.Find("form").Submit();
@@ -71,7 +71,7 @@ public class LoginTests : LocalizedTestContext
         });
         ConfigureLoginDependencies(httpClient);
 
-        IRenderedComponent<Login> component = RenderComponent<Login>();
+        IRenderedComponent<Login> component = Render<Login>();
         component.Find("input#Input\\.UserName").Change("mm");
         component.Find("input#Input\\.Password").Change("mm");
         component.Find("input[type=checkbox]").Change(rememberMe);

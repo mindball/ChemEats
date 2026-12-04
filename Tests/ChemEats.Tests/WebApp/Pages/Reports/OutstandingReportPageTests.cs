@@ -42,8 +42,8 @@ public class OutstandingReportPageTests : LocalizedTestContext
             .ToList();
         Assert.Equal(
         [
-            $"1|Иван Петров|3|{24m:0.00 €}|{0m:0.00 €}|{0m:0.00 €}|{24m:0.00 €}|",
-            $"2|Мария Иванова|1|{6m:0.00 €}|{0m:0.00 €}|{0m:0.00 €}|{6m:0.00 €}|"
+            $"1|Иван Петров|{24m:0.00 €}|{0m:0.00 €}|{24m:0.00 €}|",
+            $"2|Мария Иванова|{6m:0.00 €}|{0m:0.00 €}|{6m:0.00 €}|"
         ], rows);
 
         IElement totalRow = component.Find("table.report-table tfoot tr");
@@ -52,12 +52,14 @@ public class OutstandingReportPageTests : LocalizedTestContext
     }
 
     [Fact]
-    public void OutstandingReport_WhenEmployeeHasOtherObligations_ShouldShowOtherColumnAndIncludeItInTotals()
+    public void OutstandingReport_WhenEmployeeHasOtherObligations_ShouldShowColumnPerExpenseTypeAndSumEach()
     {
         _orderDataServiceMock.Setup(service => service.GetOutstandingSummaryAsync(StartDate, EndDate))
             .ReturnsAsync([
-                new EmployeeOutstandingSummaryDto("u1", "Иван Петров", 2, 20m, 6m, 14m, 1, 4m, OtherUnpaidCount: 2, OtherAmount: 15.5m),
-                new EmployeeOutstandingSummaryDto("u2", "Мария Иванова", 0, 0m, 0m, 0m, OtherUnpaidCount: 1, OtherAmount: 8m)
+                new EmployeeOutstandingSummaryDto("u1", "Иван Петров", 2, 20m, 6m, 14m, 1, 4m, OtherUnpaidCount: 2, OtherAmount: 15.5m,
+                    OtherByType: [new ExpenseTypeSummaryDto("Такса GSM", 1, 5.5m), new ExpenseTypeSummaryDto("Стари задължения", 1, 10m)]),
+                new EmployeeOutstandingSummaryDto("u2", "Мария Иванова", 0, 0m, 0m, 0m, OtherUnpaidCount: 1, OtherAmount: 8m,
+                    OtherByType: [new ExpenseTypeSummaryDto("Такса GSM", 1, 8m)])
             ]);
 
         IRenderedComponent<OutstandingReport> component = RenderReport(StartDate, EndDate);
@@ -67,9 +69,13 @@ public class OutstandingReportPageTests : LocalizedTestContext
             .ToList();
         Assert.Equal(
         [
-            $"1|Иван Петров|2|{14m:0.00 €}|{4m:0.00 €}|{15.5m:0.00 €}|{33.5m:0.00 €}|",
-            $"2|Мария Иванова|0|{0m:0.00 €}|{0m:0.00 €}|{8m:0.00 €}|{8m:0.00 €}|"
+            $"1|Иван Петров|{14m:0.00 €}|{4m:0.00 €}|{10m:0.00 €}|{5.5m:0.00 €}|{33.5m:0.00 €}|",
+            $"2|Мария Иванова|{0m:0.00 €}|{0m:0.00 €}|{0m:0.00 €}|{8m:0.00 €}|{8m:0.00 €}|"
         ], rows);
+        Assert.Equal(
+            $"Grand Total|{14m:0.00 €}|{4m:0.00 €}|{10m:0.00 €}|{13.5m:0.00 €}|{41.5m:0.00 €}|",
+            string.Join("|", component.FindAll("tfoot td").Select(cell => cell.TextContent.Trim())));
+        Assert.DoesNotContain("Unpaid Orders", component.Find("thead").TextContent);
         Assert.Contains(41.5m.ToString("0.00 €"), component.Find(".report-total-amount").TextContent);
     }
 
@@ -93,7 +99,7 @@ public class OutstandingReportPageTests : LocalizedTestContext
     [Fact]
     public void OutstandingReport_WhenPeriodIsMissing_ShouldShowErrorAndNotCallService()
     {
-        IRenderedComponent<OutstandingReport> component = RenderComponent<OutstandingReport>();
+        IRenderedComponent<OutstandingReport> component = Render<OutstandingReport>();
 
         Assert.Contains("The report period is missing", component.Find(".report-message").TextContent);
         _orderDataServiceMock.Verify(
@@ -146,7 +152,7 @@ public class OutstandingReportPageTests : LocalizedTestContext
             .ReturnsAsync([new EmployeeOutstandingSummaryDto("u1", "Иван Петров", 2, 20m, 0m, 20m)]);
 
         Services.GetRequiredService<NavigationManager>().NavigateTo(OutstandingReportBase.AllDatesPageUrl);
-        IRenderedComponent<OutstandingReport> component = RenderComponent<OutstandingReport>();
+        IRenderedComponent<OutstandingReport> component = Render<OutstandingReport>();
 
         Assert.Equal("All dates", component.Find(".report-period").TextContent.Trim());
         Assert.Contains(20m.ToString("0.00 €"), component.Find(".report-total-amount").TextContent);
@@ -155,6 +161,6 @@ public class OutstandingReportPageTests : LocalizedTestContext
     private IRenderedComponent<OutstandingReport> RenderReport(DateTime startDate, DateTime endDate)
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo(OutstandingReportBase.PageUrl(startDate, endDate));
-        return RenderComponent<OutstandingReport>();
+        return Render<OutstandingReport>();
     }
 }

@@ -115,7 +115,10 @@
                                 <th class="text-end"><i class="bi bi-list-check me-1"></i>@L["Unpaid Orders"]</th>
                                 <th class="text-end" title="@L["Food for the period, after the company portion"]"><i class="bi bi-egg-fried me-1"></i>@L["Food"]</th>
                                 <th class="text-end" title="@L["Unpaid food before the start date"]"><i class="bi bi-hourglass-split me-1"></i>@L["Food (earlier)"]</th>
-                                <th class="text-end" title="@L["Unpaid GSM fees and other non-food obligations up to the end date"]"><i class="bi bi-phone me-1"></i>@L["GSM / other"]</th>
+                                @foreach (string? typeName in ExpenseTypeNames)
+                                {
+                                    <th class="text-end expense-type-column" title="@L["Unpaid GSM fees and other non-food obligations up to the end date"]">@(typeName ?? L["Other"])</th>
+                                }
                                 <th class="text-end"><i class="bi bi-wallet2 me-1"></i>@L["Total Due"]</th>
                                 <th class="text-center"></th>
                             </tr>
@@ -126,9 +129,9 @@
                                 bool isPaying = PayingUserId == summary.UserId;
                                 <tr>
                                     <td class="fw-semibold">@summary.EmployeeName</td>
-                                    <td class="text-end">@summary.UnpaidCount</td>
-                                    <td class="text-end fw-bold">@FormatEuro(summary.NetAmount)</td>
-                                    <td class="text-end">
+                                    <td class="text-end text-nowrap">@summary.UnpaidCount</td>
+                                    <td class="text-end text-nowrap fw-bold">@FormatEuro(summary.NetAmount)</td>
+                                    <td class="text-end text-nowrap">
                                         @if (summary.EarlierUnpaidCount > 0)
                                         {
                                             <span class="text-warning fw-semibold" title="@summary.EarlierUnpaidCount unpaid orders before the period">
@@ -140,20 +143,24 @@
                                             <span class="text-muted">—</span>
                                         }
                                     </td>
-                                    <td class="text-end">
-                                        @if (summary.OtherUnpaidCount > 0)
-                                        {
-                                            <a class="other-obligations-link fw-semibold" href="@OtherObligationsUrl(summary)"
-                                               title="@L["{0} unpaid other obligations - paid separately", summary.OtherUnpaidCount]">
-                                                @FormatEuro(summary.OtherAmount) (@summary.OtherUnpaidCount)
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">—</span>
-                                        }
-                                    </td>
-                                    <td class="text-end fw-bold text-danger">@FormatEuro(TotalDue(summary))</td>
+                                    @foreach (string? typeName in ExpenseTypeNames)
+                                    {
+                                        ExpenseTypeSummaryDto? expense = ExpenseTypeColumns.Find(summary, typeName);
+                                        <td class="text-end text-nowrap">
+                                            @if (expense is not null)
+                                            {
+                                                <a class="other-obligations-link fw-semibold" href="@OtherObligationsUrl(summary)"
+                                                   title="@L["{0} unpaid other obligations - paid separately", expense.UnpaidCount]">
+                                                    @FormatEuro(expense.Amount) (@expense.UnpaidCount)
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
+                                    }
+                                    <td class="text-end text-nowrap fw-bold text-danger">@FormatEuro(TotalDue(summary))</td>
                                     <td class="text-center">
                                         @if (HasUnpaidMeals(summary))
                                         {
@@ -177,11 +184,14 @@
                         <tfoot class="table-light">
                             <tr class="fw-bold">
                                 <td>@L["Grand Total"]</td>
-                                <td class="text-end">@TotalUnpaidCount</td>
-                                <td class="text-end">@FormatEuro(TotalNetAmount)</td>
-                                <td class="text-end">@FormatEuro(TotalEarlierNetAmount)</td>
-                                <td class="text-end">@FormatEuro(TotalOtherAmount)</td>
-                                <td class="text-end text-danger fs-5">@FormatEuro(GrandTotalDue)</td>
+                                <td class="text-end text-nowrap">@TotalUnpaidCount</td>
+                                <td class="text-end text-nowrap">@FormatEuro(TotalNetAmount)</td>
+                                <td class="text-end text-nowrap">@FormatEuro(TotalEarlierNetAmount)</td>
+                                @foreach (string? typeName in ExpenseTypeNames)
+                                {
+                                    <td class="text-end text-nowrap">@FormatEuro(ExpenseTypeColumns.Total(Summaries, typeName))</td>
+                                }
+                                <td class="text-end text-nowrap text-danger fs-5">@FormatEuro(GrandTotalDue)</td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -191,7 +201,7 @@
                 <div class="card-footer bg-light small text-muted">
                     <i class="bi bi-info-circle me-1"></i>@L["Only completed orders (finalized menus) are counted; paid, pending, cancelled and deleted orders are excluded. The company portion is applied once per employee per day at payment; unpaid days show the expected portion."]
                     @L["Food (earlier) is unpaid food before the start date. Pay food settles only the food up to the end date; GSM fees stay unpaid."]
-                    @L["GSM / other is unpaid GSM fees and other non-food obligations up to the end date; they are paid separately on the Other Obligations page."]
+                    @L["The other expenses are unpaid amounts up to the end date, one column per expense type; they are paid separately on the Other Obligations page."]
                 </div>
             </div>
         }

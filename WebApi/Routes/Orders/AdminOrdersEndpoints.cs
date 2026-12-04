@@ -129,7 +129,12 @@ public static class AdminOrdersEndpoints
 
         List<EmployeeOutstandingSummaryDto> merged = mealSummaries
             .Select(summary => obligationsByUser.TryGetValue(summary.UserId, out EmployeeObligationSummary? other)
-                ? summary with { OtherUnpaidCount = other.UnpaidCount, OtherAmount = other.Amount }
+                ? summary with
+                {
+                    OtherUnpaidCount = other.UnpaidCount,
+                    OtherAmount = other.Amount,
+                    OtherByType = ToExpenseTypeDtos(other)
+                }
                 : summary)
             .ToList();
 
@@ -145,13 +150,19 @@ public static class AdminOrdersEndpoints
                 0m,
                 0m,
                 OtherUnpaidCount: other.UnpaidCount,
-                OtherAmount: other.Amount)));
+                OtherAmount: other.Amount,
+                OtherByType: ToExpenseTypeDtos(other))));
 
         return merged
             .OrderBy(s => s.EmployeeName, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(s => s.UserId, StringComparer.Ordinal)
             .ToList();
     }
+
+    private static List<ExpenseTypeSummaryDto> ToExpenseTypeDtos(EmployeeObligationSummary summary) =>
+        summary.ByType
+            .Select(type => new ExpenseTypeSummaryDto(type.TypeName, type.UnpaidCount, type.Amount))
+            .ToList();
 
     private static async Task<IResult> GetUnpaidOrdersAsync(
         string userId,

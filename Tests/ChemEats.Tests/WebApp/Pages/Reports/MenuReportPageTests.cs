@@ -29,7 +29,7 @@ public class MenuReportPageTests : LocalizedTestContext
             new MenuReportOrderDto("Мария Иванова", "Супа топчета", 4.50m));
         SetupReport(report);
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, report.MenuId));
 
         Assert.Contains("Menu Report — Доставчик ООД", component.Markup);
@@ -48,7 +48,7 @@ public class MenuReportPageTests : LocalizedTestContext
             new MenuReportOrderDto("C", "Soup", 4m));
         SetupReport(report);
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, report.MenuId));
 
         IElement summaryTable = component.Find("table.report-table-meals");
@@ -67,7 +67,7 @@ public class MenuReportPageTests : LocalizedTestContext
             new MenuReportOrderDto("Мария Иванова", "Shopska salad", 6m));
         SetupReport(report);
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, report.MenuId));
 
         IElement supplierPage = component.Find("article.report-sheet-supplier");
@@ -85,7 +85,7 @@ public class MenuReportPageTests : LocalizedTestContext
         MenuReportDto report = CreateReport();
         SetupReport(report);
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, report.MenuId));
 
         Assert.Contains("No orders for this menu.", component.Markup);
@@ -102,7 +102,7 @@ public class MenuReportPageTests : LocalizedTestContext
             .Setup(service => service.GetMenuReportAsync(menuId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((MenuReportDto?)null);
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, menuId));
 
         Assert.Contains("The report could not be loaded", component.Find(".alert-danger").TextContent);
@@ -118,7 +118,7 @@ public class MenuReportPageTests : LocalizedTestContext
             .Setup(service => service.GetMenuReportAsync(menuId, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("boom"));
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, menuId));
 
         Assert.Contains("Unexpected error while loading the report.", component.Find(".alert-danger").TextContent);
@@ -131,7 +131,7 @@ public class MenuReportPageTests : LocalizedTestContext
         SetupReport(report);
         JSInterop.SetupVoid("print");
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, report.MenuId));
 
         component.Find("button.btn-primary").Click();
@@ -145,7 +145,7 @@ public class MenuReportPageTests : LocalizedTestContext
         MenuReportDto report = CreateReport();
         SetupReport(report);
 
-        IRenderedComponent<MenuReport> component = RenderComponent<MenuReport>(
+        IRenderedComponent<MenuReport> component = Render<MenuReport>(
             parameters => parameters.Add(page => page.MenuId, report.MenuId));
 
         component.Find("button.btn-outline-secondary").Click();
@@ -160,7 +160,7 @@ public class MenuReportPageTests : LocalizedTestContext
         MenuReportDto report = CreateReport();
         SetupReport(report);
 
-        IRenderedComponent<MenuReportTitleProbe> component = RenderComponent<MenuReportTitleProbe>(
+        IRenderedComponent<MenuReportTitleProbe> component = Render<MenuReportTitleProbe>(
             parameters => parameters.Add(page => page.MenuId, report.MenuId));
 
         Assert.Equal($"menu-report-Доставчик ООД-{report.MenuDate:yyyyMMdd}", component.Instance.Title);

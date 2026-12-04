@@ -16,7 +16,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
     [Fact]
     public void NotificationSettings_WhenAuthorized_ShouldRenderLoadedSettings()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("MM");
 
         Mock<INotificationDataService> serviceMock = new();
@@ -24,7 +24,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
             .ReturnsAsync(new NotificationSettingsDto("personal@example.com", true));
         Services.AddSingleton(serviceMock.Object);
 
-        IRenderedComponent<NotificationSettings> component = RenderComponent<NotificationSettings>();
+        IRenderedComponent<NotificationSettings> component = Render<NotificationSettings>();
 
         Assert.Contains("Notification Settings", component.Markup);
         Assert.Equal("personal@example.com", component.Find("#notification-email").GetAttribute("value"));
@@ -35,7 +35,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
     [Fact]
     public void NotificationSettings_WhenSubmittingValidSettings_ShouldSaveAndShowSuccess()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("MM");
 
         Mock<INotificationDataService> serviceMock = new();
@@ -45,7 +45,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
             .ReturnsAsync((NotificationSettingsDto dto) => dto);
         Services.AddSingleton(serviceMock.Object);
 
-        IRenderedComponent<NotificationSettings> component = RenderComponent<NotificationSettings>();
+        IRenderedComponent<NotificationSettings> component = Render<NotificationSettings>();
 
         component.Find("#notification-email").Change("personal@example.com");
         // Browsers report a radio's value attribute as the change value.
@@ -60,7 +60,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
     [Fact]
     public void NotificationSettings_WhenLoadFails_ShouldShowError()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("MM");
 
         Mock<INotificationDataService> serviceMock = new();
@@ -68,7 +68,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
             .ReturnsAsync((NotificationSettingsDto?)null);
         Services.AddSingleton(serviceMock.Object);
 
-        IRenderedComponent<NotificationSettings> component = RenderComponent<NotificationSettings>();
+        IRenderedComponent<NotificationSettings> component = Render<NotificationSettings>();
 
         Assert.Contains("Could not load your notification settings.", component.Markup);
     }
@@ -76,7 +76,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
     [Fact]
     public void NotificationSettings_WhenNotAuthorized_ShouldRedirectToLogin()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetNotAuthorized();
 
         Mock<INotificationDataService> serviceMock = new();
@@ -84,7 +84,7 @@ public class NotificationSettingsPageTests : LocalizedTestContext
 
         NavigationManager navigationManager = Services.GetRequiredService<NavigationManager>();
 
-        RenderComponent<NotificationSettings>();
+        Render<NotificationSettings>();
 
         Assert.Contains("Account/Login", navigationManager.Uri, StringComparison.OrdinalIgnoreCase);
     }

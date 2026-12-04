@@ -26,11 +26,11 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
         _typeDataServiceMock.Setup(service => service.GetObligationTypesAsync())
             .ReturnsAsync([new ObligationTypeDto(Guid.NewGuid(), "Keyboard"), new ObligationTypeDto(Guid.NewGuid(), "Printer toner")]);
 
-        IRenderedComponent<AdminObligationTypes> component = RenderComponent<AdminObligationTypes>();
+        IRenderedComponent<AdminObligationTypes> component = Render<AdminObligationTypes>();
 
         component.WaitForAssertion(() =>
         {
-            IRefreshableElementCollection<IElement> rows = component.FindAll("tbody tr");
+            IReadOnlyList<IElement> rows = component.FindAll("tbody tr");
             Assert.Equal(2, rows.Count);
             Assert.Contains("Keyboard", rows[0].TextContent);
             Assert.Contains("Printer toner", rows[1].TextContent);
@@ -46,7 +46,7 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
         _typeDataServiceMock.Setup(service => service.CreateObligationTypeAsync("Printer toner", ObligationIdentifierKindDto.None))
             .ReturnsAsync(new ObligationTypeDto(Guid.NewGuid(), "Printer toner"));
 
-        IRenderedComponent<AdminObligationTypes> component = RenderComponent<AdminObligationTypes>();
+        IRenderedComponent<AdminObligationTypes> component = Render<AdminObligationTypes>();
 
         component.Find("#newObligationTypeName").Change("  Printer toner ");
         component.Find("button.add-obligation-type-button").Click();
@@ -64,7 +64,7 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
     {
         _typeDataServiceMock.Setup(service => service.GetObligationTypesAsync()).ReturnsAsync([]);
 
-        IRenderedComponent<AdminObligationTypes> component = RenderComponent<AdminObligationTypes>();
+        IRenderedComponent<AdminObligationTypes> component = Render<AdminObligationTypes>();
 
         component.Find("button.add-obligation-type-button").Click();
 
@@ -79,7 +79,7 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
         _typeDataServiceMock.Setup(service => service.CreateObligationTypeAsync("Toner", ObligationIdentifierKindDto.None))
             .ReturnsAsync((ObligationTypeDto?)null);
 
-        IRenderedComponent<AdminObligationTypes> component = RenderComponent<AdminObligationTypes>();
+        IRenderedComponent<AdminObligationTypes> component = Render<AdminObligationTypes>();
 
         component.Find("#newObligationTypeName").Change("Toner");
         component.Find("button.add-obligation-type-button").Click();
@@ -97,7 +97,7 @@ public class AdminObligationTypesPageTests : LocalizedTestContext
         _typeDataServiceMock.Setup(service => service.DeleteObligationTypeAsync(typeId)).ReturnsAsync(true);
         JSInterop.Setup<bool>("confirm", _ => true).SetResult(true);
 
-        IRenderedComponent<AdminObligationTypes> component = RenderComponent<AdminObligationTypes>();
+        IRenderedComponent<AdminObligationTypes> component = Render<AdminObligationTypes>();
 
         component.WaitForAssertion(() => component.Find("button[title=Delete]").Click());
 

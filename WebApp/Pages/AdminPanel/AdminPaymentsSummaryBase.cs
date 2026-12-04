@@ -59,6 +59,7 @@ public class AdminPaymentsSummaryBase : LocalizedComponentBase
     protected decimal TotalEarlierNetAmount => Summaries?.Sum(s => s.EarlierNetAmount) ?? 0m;
     protected int TotalOtherCount => Summaries?.Sum(s => s.OtherUnpaidCount) ?? 0;
     protected decimal TotalOtherAmount => Summaries?.Sum(s => s.OtherAmount) ?? 0m;
+    protected IReadOnlyList<string?> ExpenseTypeNames => ExpenseTypeColumns.GetTypeNames(Summaries);
     protected decimal GrandTotalDue => TotalNetAmount + TotalEarlierNetAmount + TotalOtherAmount;
 
     // Meals and other obligations are paid separately; "Pay" settles only the meals.

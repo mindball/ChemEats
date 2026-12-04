@@ -10,7 +10,7 @@ public class StatusMessageTests : LocalizedTestContext
     [Fact]
     public void StatusMessage_WhenMessageIsNull_ShouldRenderNothing()
     {
-        IRenderedComponent<StatusMessage> component = RenderComponent<StatusMessage>();
+        IRenderedComponent<StatusMessage> component = Render<StatusMessage>();
 
         Assert.DoesNotContain("alert", component.Markup);
     }
@@ -18,7 +18,7 @@ public class StatusMessageTests : LocalizedTestContext
     [Fact]
     public void StatusMessage_WhenMessageStartsWithError_ShouldRenderDangerAlert()
     {
-        IRenderedComponent<StatusMessage> component = RenderComponent<StatusMessage>(
+        IRenderedComponent<StatusMessage> component = Render<StatusMessage>(
             parameters => parameters.Add(parameter => parameter.Message, "Error: invalid credentials"));
 
         Assert.Contains("alert-danger", component.Markup);
@@ -28,7 +28,7 @@ public class StatusMessageTests : LocalizedTestContext
     [Fact]
     public void StatusMessage_WhenMessageDoesNotStartWithError_ShouldRenderSuccessAlert()
     {
-        IRenderedComponent<StatusMessage> component = RenderComponent<StatusMessage>(
+        IRenderedComponent<StatusMessage> component = Render<StatusMessage>(
             parameters => parameters.Add(parameter => parameter.Message, "Login successful"));
 
         Assert.Contains("alert-success", component.Markup);

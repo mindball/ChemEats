@@ -12,7 +12,7 @@ public class MenuListComponentTests : LocalizedTestContext
     [Fact]
     public void MenuListComponent_WhenMenusAreNull_ShouldRenderEmptyState()
     {
-        IRenderedComponent<MenuListComponent> component = RenderComponent<MenuListComponent>(
+        IRenderedComponent<MenuListComponent> component = Render<MenuListComponent>(
             parameters => parameters.Add(parameter => parameter.Menus, null));
 
         Assert.Contains("No menus found.", component.Markup);
@@ -34,7 +34,7 @@ public class MenuListComponentTests : LocalizedTestContext
                 [new MealDto(Guid.NewGuid(), Guid.NewGuid(), "Soup", 10m), new MealDto(Guid.NewGuid(), Guid.NewGuid(), "Salad", 8m)])
         ];
 
-        IRenderedComponent<MenuListComponent> component = RenderComponent<MenuListComponent>(
+        IRenderedComponent<MenuListComponent> component = Render<MenuListComponent>(
             parameters => parameters.Add(parameter => parameter.Menus, menus));
 
         Assert.Contains("Supplier One", component.Markup);

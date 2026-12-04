@@ -14,7 +14,7 @@ public class RedirectToLoginTests : LocalizedTestContext
     {
         NavigationManager navigationManager = Services.GetRequiredService<NavigationManager>();
 
-        RenderComponent<RedirectToLogin>();
+        Render<RedirectToLogin>();
 
         Assert.Contains("Account/Login", navigationManager.Uri, StringComparison.OrdinalIgnoreCase);
     }

@@ -11,7 +11,7 @@ public class InMemorySettingsRepositoryTests
 
         decimal portion = await repository.GetCompanyPortionAsync();
 
-        Assert.Equal(3.00m, portion);
+        Assert.Equal(2.00m, portion);
     }
 
     [Fact]
@@ -23,6 +23,8 @@ public class InMemorySettingsRepositoryTests
 
         decimal portion = await repository.GetCompanyPortionAsync();
         Assert.Equal(0m, portion);
+
+        await repository.SetCompanyPortionAsync(2.00m);
     }
 
     [Fact]
@@ -36,6 +38,6 @@ public class InMemorySettingsRepositoryTests
         decimal portionFromSecond = await second.GetCompanyPortionAsync();
         Assert.Equal(9m, portionFromSecond);
 
-        await first.SetCompanyPortionAsync(3.00m);
+        await first.SetCompanyPortionAsync(2.00m);
     }
 }

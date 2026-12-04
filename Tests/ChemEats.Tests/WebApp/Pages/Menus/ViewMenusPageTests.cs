@@ -22,7 +22,7 @@ public class ViewMenusPageTests : LocalizedTestContext
     [Fact]
     public void ViewMenus_WhenAuthorizedAndSearched_ShouldRenderMenusTable()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("admin-user");
         authorizationContext.SetRoles("Admin");
 
@@ -48,7 +48,7 @@ public class ViewMenusPageTests : LocalizedTestContext
         Services.AddScoped<SessionStorageService>();
         Services.AddScoped<CustomAuthStateProvider>();
 
-        IRenderedComponent<ViewMenus> component = RenderComponent<ViewMenus>();
+        IRenderedComponent<ViewMenus> component = Render<ViewMenus>();
 
         component.Find("button.btn.btn-primary").Click();
 
@@ -64,7 +64,7 @@ public class ViewMenusPageTests : LocalizedTestContext
     {
         Guid menuId = Guid.NewGuid();
 
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("admin-user");
         authorizationContext.SetRoles("Admin");
 
@@ -92,7 +92,7 @@ public class ViewMenusPageTests : LocalizedTestContext
         Services.AddScoped<SessionStorageService>();
         Services.AddScoped<CustomAuthStateProvider>();
 
-        IRenderedComponent<ViewMenus> component = RenderComponent<ViewMenus>();
+        IRenderedComponent<ViewMenus> component = Render<ViewMenus>();
 
         component.Find("button.btn.btn-primary").Click();
 

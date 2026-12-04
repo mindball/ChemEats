@@ -29,12 +29,12 @@ public class OutstandingReportBase : LocalizedComponentBase
     protected string? ErrorMessage { get; private set; }
     protected DateTime GeneratedAt { get; private set; }
 
-    protected int TotalUnpaidCount => Summaries?.Sum(s => s.UnpaidCount) ?? 0;
     protected decimal TotalGrossAmount => Summaries?.Sum(s => s.GrossAmount) ?? 0m;
     protected decimal TotalPortionAmount => Summaries?.Sum(s => s.PortionAmount) ?? 0m;
     protected decimal TotalNetAmount => Summaries?.Sum(s => s.NetAmount) ?? 0m;
     protected decimal TotalEarlierNetAmount => Summaries?.Sum(s => s.EarlierNetAmount) ?? 0m;
     protected decimal TotalOtherAmount => Summaries?.Sum(s => s.OtherAmount) ?? 0m;
+    protected IReadOnlyList<string?> ExpenseTypeNames => ExpenseTypeColumns.GetTypeNames(Summaries);
     protected decimal GrandTotalDue => TotalNetAmount + TotalEarlierNetAmount + TotalOtherAmount;
 
     protected static decimal TotalDue(EmployeeOutstandingSummaryDto summary) =>

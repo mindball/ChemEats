@@ -21,7 +21,7 @@ public class EditSupplierPageTests : LocalizedTestContext
     {
         Guid supplierId = Guid.NewGuid();
 
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetAuthorized("admin-user");
         authorizationContext.SetRoles("Admin");
 
@@ -45,7 +45,7 @@ public class EditSupplierPageTests : LocalizedTestContext
         Services.AddSingleton(supplierServiceMock.Object);
         Services.AddSingleton(employeeServiceMock.Object);
 
-        IRenderedComponent<EditSupplier> component = RenderComponent<EditSupplier>(
+        IRenderedComponent<EditSupplier> component = Render<EditSupplier>(
             parameters => parameters.Add(parameter => parameter.SupplierId, supplierId));
 
         component.WaitForAssertion(() =>
@@ -59,7 +59,7 @@ public class EditSupplierPageTests : LocalizedTestContext
     [Fact]
     public void EditSupplier_WhenNotAuthorized_ShouldRedirectToLogin()
     {
-        TestAuthorizationContext authorizationContext = this.AddTestAuthorization();
+        BunitAuthorizationContext authorizationContext = this.AddAuthorization();
         authorizationContext.SetNotAuthorized();
 
         Mock<ISupplierDataService> supplierServiceMock = new();
@@ -70,7 +70,7 @@ public class EditSupplierPageTests : LocalizedTestContext
 
         NavigationManager navigationManager = Services.GetRequiredService<NavigationManager>();
 
-        RenderComponent<EditSupplier>(parameters => parameters.Add(parameter => parameter.SupplierId, Guid.NewGuid()));
+        Render<EditSupplier>(parameters => parameters.Add(parameter => parameter.SupplierId, Guid.NewGuid()));
 
         Assert.Contains("Account/Login", navigationManager.Uri, StringComparison.OrdinalIgnoreCase);
     }
