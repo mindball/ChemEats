@@ -42,10 +42,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        //TODO run only debug mode
+#if DEBUG
+        // Logs query parameters (personal data), so it must never reach a Release build.
         optionsBuilder
             .EnableSensitiveDataLogging()
             .LogTo(msg => Debug.WriteLine(msg));
+#endif
         base.OnConfiguring(optionsBuilder);
     }
 }
