@@ -53,6 +53,11 @@ public class AdminPaymentsBase : LocalizedComponentBase
 
     // Outstanding totals for the selected employee up to the loaded end date, including orders before the start date.
     protected EmployeeOutstandingSummaryDto? Outstanding { get; private set; }
+
+    // The employee the current list belongs to; payments go to them even if the filter has been changed since.
+    protected string? LoadedUserId { get; private set; }
+    protected string LoadedEmployeeName =>
+        AllEmployees?.FirstOrDefault(e => e.UserId == LoadedUserId)?.FullName ?? LoadedUserId ?? string.Empty;
     protected DateTime? LoadedStartDate { get; private set; }
     protected DateTime? LoadedEndDate { get; private set; }
     protected bool LoadedAllDates { get; private set; }
@@ -164,6 +169,17 @@ public class AdminPaymentsBase : LocalizedComponentBase
         }
     }
 
+    // The selection must follow the visible list, otherwise Search would load an employee who is no longer shown.
+    protected void SyncSelectionWithFilter()
+    {
+        List<EmployeeDto> employees = FilteredEmployees;
+
+        if (!string.IsNullOrWhiteSpace(SearchTerm) && employees.Count == 1)
+            SelectedUserId = employees[0].UserId;
+        else if (employees.All(e => e.UserId != SelectedUserId))
+            SelectedUserId = string.Empty;
+    }
+
     private List<EmployeeDto> FilterEmployees()
     {
         if (AllEmployees is null)
@@ -185,14 +201,17 @@ public class AdminPaymentsBase : LocalizedComponentBase
     protected async Task SearchOrdersAsync()
     {
         SuccessMessage = null;
-        await LoadOrdersAsync();
+        await LoadOrdersAsync(SelectedUserId);
     }
 
     // Keeps SuccessMessage so a payment confirmation survives the refresh that follows it.
-    private async Task LoadOrdersAsync()
+    private async Task LoadOrdersAsync(string? userId)
     {
-        if (string.IsNullOrWhiteSpace(SelectedUserId))
+        if (string.IsNullOrWhiteSpace(userId))
         {
+            AllOrders = null;
+            LoadedUserId = null;
+            SelectedOrderIds.Clear();
             ErrorMessage = L["Please select an employee."];
             return;
         }
@@ -201,6 +220,7 @@ public class AdminPaymentsBase : LocalizedComponentBase
         ErrorMessage = null;
         AllOrders = null;
         Outstanding = null;
+        LoadedUserId = userId;
         LoadedStartDate = null;
         LoadedEndDate = null;
         LoadedAllDates = false;
@@ -212,15 +232,15 @@ public class AdminPaymentsBase : LocalizedComponentBase
 
             if (AllDates)
             {
-                AllOrders = await OrderDataService.GetUnpaidOrdersByUserAsync(SelectedUserId);
-                outstanding = await OrderDataService.GetAllOutstandingAsync(SelectedUserId);
+                AllOrders = await OrderDataService.GetUnpaidOrdersByUserAsync(userId);
+                outstanding = await OrderDataService.GetAllOutstandingAsync(userId);
                 LoadedAllDates = true;
                 PaymentStatusFilter = "All";
             }
             else
             {
                 AllOrders = await OrderDataService.GetOrdersByUserForPeriodAsync(
-                    SelectedUserId,
+                    userId,
                     StartDate,
                     EndDate);
 
@@ -231,10 +251,10 @@ public class AdminPaymentsBase : LocalizedComponentBase
                 outstanding = await OrderDataService.GetOutstandingSummaryAsync(
                     outstandingStart,
                     LoadedEndDate.Value,
-                    SelectedUserId);
+                    userId);
             }
 
-            Outstanding = outstanding?.FirstOrDefault(s => s.UserId == SelectedUserId);
+            Outstanding = outstanding?.FirstOrDefault(s => s.UserId == userId);
 
             if (AllOrders.Count == 0 && EarlierUnpaidCount == 0)
                 SuccessMessage ??= LoadedAllDates ? L["No unpaid orders."] : L["No orders found for this period."];
@@ -298,7 +318,7 @@ public class AdminPaymentsBase : LocalizedComponentBase
 
     protected async Task MarkSelectedAsPaidAsync()
     {
-        if (!HasSelection || string.IsNullOrWhiteSpace(SelectedUserId))
+        if (!HasSelection || string.IsNullOrWhiteSpace(LoadedUserId))
             return;
 
         IsProcessing = true;
@@ -307,7 +327,7 @@ public class AdminPaymentsBase : LocalizedComponentBase
 
         try
         {
-            OrderPayRequestDto requestDto = new(SelectedUserId, SelectedOrderIds.ToList());
+            OrderPayRequestDto requestDto = new(LoadedUserId, SelectedOrderIds.ToList());
             OrderPayResponseDto? result = await OrderDataService.OrderMarkAsPaidAsync(requestDto);
 
             if (result is null)
@@ -319,7 +339,7 @@ public class AdminPaymentsBase : LocalizedComponentBase
             SuccessMessage = L["Successfully marked {0} orders as paid. Total: {1}", result.PaidCount, FormatEuro(result.TotalPaid)];
             SelectedOrderIds.Clear();
 
-            await LoadOrdersAsync();
+            await LoadOrdersAsync(LoadedUserId);
         }
         catch (Exception ex)
         {
@@ -333,13 +353,12 @@ public class AdminPaymentsBase : LocalizedComponentBase
 
     protected async Task PayAllUnpaidAsync()
     {
-        if (string.IsNullOrWhiteSpace(SelectedUserId) || !HasLoadedRange || UnpaidUpToEndCount == 0)
+        if (string.IsNullOrWhiteSpace(LoadedUserId) || !HasLoadedRange || UnpaidUpToEndCount == 0)
             return;
 
-        string employeeName = AllEmployees?.FirstOrDefault(e => e.UserId == SelectedUserId)?.FullName ?? SelectedUserId;
         bool confirmed = await JsRuntime.InvokeAsync<bool>(
             "confirm",
-            L["Mark all {0} unpaid orders of {1} {2} as paid?\nTotal: {3}", UnpaidUpToEndCount, employeeName, PayAllScopeText, FormatEuro(TotalDueUpToEnd)].Value);
+            L["Mark all {0} unpaid orders of {1} {2} as paid?\nTotal: {3}", UnpaidUpToEndCount, LoadedEmployeeName, PayAllScopeText, FormatEuro(TotalDueUpToEnd)].Value);
 
         if (!confirmed)
             return;
@@ -351,7 +370,7 @@ public class AdminPaymentsBase : LocalizedComponentBase
         try
         {
             OrderPayResponseDto? result = await OrderDataService.PayAllUnpaidAsync(
-                new PayAllUnpaidRequestDto(SelectedUserId, LoadedAllDates ? null : LoadedEndDate));
+                new PayAllUnpaidRequestDto(LoadedUserId, LoadedAllDates ? null : LoadedEndDate));
 
             if (result is null)
             {
@@ -362,7 +381,7 @@ public class AdminPaymentsBase : LocalizedComponentBase
             SuccessMessage = L["Successfully marked {0} orders as paid. Total: {1}", result.PaidCount, FormatEuro(result.TotalPaid)];
             SelectedOrderIds.Clear();
 
-            await LoadOrdersAsync();
+            await LoadOrdersAsync(LoadedUserId);
         }
         catch (Exception ex)
         {

@@ -2,7 +2,6 @@
 using Domain.Repositories.Employees;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.Data;
 using Shared;
 using Shared.DTOs.Employees;
 using WebApi.Infrastructure.Filters;
@@ -240,13 +239,16 @@ public static class EmployeeEndPoints
     }
 
     private static async Task<IResult> LoginAsync(
-        LoginRequest req,
+        LoginRequestDto req,
         IUserRepository userRepo,
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         JwtTokenProvider jwtProvider,
         ILogger<JwtTokenProvider> logger)
     {
+        if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrEmpty(req.Password))
+            return Results.BadRequest("Username and password are required.");
+
         logger.LogInformation("Login attempt for identifier: {Identifier}", req.Email);
 
         try
@@ -289,7 +291,7 @@ public static class EmployeeEndPoints
 
             bool requiresPasswordChange = await IsPasswordChangeRequiredAsync(userManager, user, req.Password);
 
-            string accessToken = jwtProvider.GenerateToken(user, roles, requiresPasswordChange);
+            string accessToken = jwtProvider.GenerateToken(user, roles, requiresPasswordChange, req.RememberMe);
 
             logger.LogInformation("JWT token generated successfully for user: {UserName} ({Abbreviation})",
                 user.UserName, user.Abbreviation);

@@ -14,7 +14,7 @@ public class JwtTokenProvider
         _settings = settings;
     }
 
-    public string GenerateToken(ApplicationUser user, IList<string> roles, bool mustChangePassword = false)
+    public string GenerateToken(ApplicationUser user, IList<string> roles, bool mustChangePassword = false, bool rememberMe = false)
     {
         ArgumentNullException.ThrowIfNull(user);
 
@@ -44,11 +44,16 @@ public class JwtTokenProvider
         SymmetricSecurityKey key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(_settings.Secret));
         SigningCredentials creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
+        // A temporary password never gets a long-lived session.
+        DateTime expires = rememberMe && !mustChangePassword
+            ? DateTime.Now.AddDays(_settings.RememberMeDays)
+            : DateTime.Now.AddMinutes(_settings.ExpiryMinutes);
+
         JwtSecurityToken token = new JwtSecurityToken(
             _settings.Issuer,
             _settings.Audience,
             claims,
-            expires: DateTime.Now.AddMinutes(_settings.ExpiryMinutes),
+            expires: expires,
             signingCredentials: creds);
 
         JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
@@ -56,4 +61,4 @@ public class JwtTokenProvider
     }
 }
 
-public record JwtSettings(string Issuer, string Audience, string Secret, int ExpiryMinutes);
+public record JwtSettings(string Issuer, string Audience, string Secret, int ExpiryMinutes, int RememberMeDays = 30);

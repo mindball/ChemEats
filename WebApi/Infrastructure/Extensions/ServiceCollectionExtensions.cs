@@ -105,7 +105,8 @@ public static class ServiceCollectionExtensions
                 config["Jwt:Issuer"] ?? throw new InvalidOperationException("Jwt:Issuer not configured"),
                 config["Jwt:Audience"] ?? throw new InvalidOperationException("Jwt:Audience not configured"),
                 config["Jwt:Secret"] ?? throw new InvalidOperationException("Jwt:Secret not configured"),
-                int.TryParse(config["Jwt:ExpiryMinutes"], out int expiry) ? expiry : 60
+                int.TryParse(config["Jwt:ExpiryMinutes"], out int expiry) ? expiry : 60,
+                int.TryParse(config["Jwt:RememberMeDays"], out int rememberMeDays) ? rememberMeDays : 30
             );
             return new JwtTokenProvider(jwtSettings);
         });
