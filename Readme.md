@@ -211,7 +211,7 @@ Routes are defined in [Shared/ApiRoutes.cs](Shared/ApiRoutes.cs) and used by bot
 | `api/admin/obligations` | Other expenses of employees | `Admin` |
 | `api/admin/obligation-types` | Expense types | `Admin` |
 | `api/admin/obligation-identifiers` | Employee identifiers, such as GSM numbers | `Admin` |
-| `api/settings` | Company portion | Signed in |
+| `api/settings` | Company portion | Reading: signed in; changes: `Admin` |
 | `api/notifications` | Own reminder settings | Signed in |
 | `api/reports` | Data for the menu report | `Admin`, `Supervisor` |
 

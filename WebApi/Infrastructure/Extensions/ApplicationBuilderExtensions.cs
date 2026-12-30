@@ -1,6 +1,5 @@
 ﻿using WebApi.Infrastructure.Employees;
 using WebApi.Infrastructure.Middleware;
-using WebApi.Routes.Emails;
 using WebApi.Routes.Employees;
 using WebApi.Routes.Menus;
 using WebApi.Routes.Notifications;
@@ -69,7 +68,6 @@ public static class ApplicationBuilderExtensions
         app.MapAdminObligationEndpoints();
         app.MapAdminObligationTypeEndpoints();
         app.MapAdminObligationIdentifierEndpoints();
-        app.EmailEndpoints();
         app.MapSettingsEndpoints();
         app.MapAdminMenuEndpoints();
         app.MapReportEndpoints();

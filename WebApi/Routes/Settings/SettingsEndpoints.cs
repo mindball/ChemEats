@@ -14,7 +14,7 @@ public static class SettingsEndpoints
             .RequireAuthorization()
             .AddEndpointFilter<AuthorizedRequestLoggingFilter>();
         group.MapPut(ApiRoutes.Settings.Portion, UpdateCompanyPortionAsync)
-            .RequireAuthorization()
+            .RequireAuthorization("AdminPolicy")
             .AddEndpointFilter<AuthorizedRequestLoggingFilter>();
     }
 
