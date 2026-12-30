@@ -1,173 +1,256 @@
 # ChemEats
 
-A small food-ordering sample application built with Blazor WebAssembly and ASP.NET Core.  
-Provides menu browsing, ordering, and per-user order management (view, aggregated summary, and deletion). The solution is split into clear layers (Web UI, API, Services, Domain, Shared DTOs) to demonstrate a maintainable, testable architecture.
+Internal food-ordering application. Employees browse supplier menus and order meals; administrators manage suppliers, menus, employees and payments, and print reports.
 
----
+- **Client:** Blazor WebAssembly PWA, in Bulgarian and English, prices in euro
+- **Server:** ASP.NET Core Minimal API, which also hosts the client
+- **Database:** Firebird through EF Core
 
-## Quick overview
+## Contents
 
-- Frontend: Blazor WebAssembly (WebApp)
-- Backend: ASP.NET Core Minimal API (WebApi)
-- Domain + EF Core: Domain, Services (repositories)
-- Shared DTOs: Shared project used across client and server
-- Language / platform: C# (.NET 11, see `global.json`)
-- Recommended IDE: __Visual Studio 2022__ or the __dotnet__ CLI
+- [Features](#features)
+- [Roles](#roles)
+- [Technology](#technology)
+- [Solution structure](#solution-structure)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Tests](#tests)
+- [Database migrations](#database-migrations)
+- [API overview](#api-overview)
+- [Business rules](#business-rules)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
 
-Architecture (see diagram below for a visual summary)
+## Features
 
----
+**Employees**
 
-## Key features
+- Browse menus and order meals for a chosen date
+- View and delete their own orders
+- View what they owe: meals and other expenses
+- Turn email reminders for menus that are about to close on or off
+- Change their password
 
-- Browse supplier menus and meal items
-- Select quantities and place orders (batch POST)
-- View your persisted orders (today + future) as individual persisted items and aggregated summaries
-- Delete individual persisted MealOrder items or delete all orders for a given meal+date (aggregate delete)
-- Authentication flow — endpoints require authorization
+**Supervisors**
 
----
+- Create menus by hand or from a Word, Excel, CSV or text file, with the meals extracted by AI
+- Change the date or closing time of a menu, delete it or finalize it
+- Print the report for a menu
 
-## Projects in the solution
+**Administrators**
 
-- `WebApp` — Blazor WebAssembly client (UI)
-  - Pages live under `WebApp/Pages` (e.g. `OrderMenu.razor`)
-  - Services (HTTP clients) under `WebApp/Services`
-- `WebApi` — Minimal API, routes under `WebApi/Routes` (e.g. `OrdersEndpoints.cs`)
-- `Services` — repository implementations, Mapster mappings
-- `Domain` — EF Core entities, DbContext, read-models
-- `Shared` — DTOs used across client and server (e.g. `PlaceOrdersRequestDto`, `UserOrderDto`, `UserOrderItemDto`)
+- Manage suppliers, employees and roles, and reset passwords
+- Set the company portion (the amount the company pays towards a meal)
+- Record payments for meals and other expenses, one by one or all at once
+- Manage expense types and per-employee identifiers such as GSM numbers
+- Print the summary of outstanding payments, with a column for signatures
 
----
+**In the background**
 
-## Important DTOs / Models
+- Order reminders by email
+- Automatic finalizing of menus whose ordering time has passed
 
-- `PlaceOrdersRequestDto` — request to place one or more items (mealId, date, quantity)
-- `PlaceOrdersResponse` — server response after placing orders
-- `UserOrderDto` — aggregated per-meal order summary returned by `GET /api/mealorders/me`
-- `UserOrderItemDto` — one persisted order item (contains `OrderId`, `MealId`, `UserId`, date, price, status)
+## Roles
 
-Mapster is used for mapping domain read-models to shared DTOs (`Services/Mappings`).
+| Role | Access |
+|---|---|
+| Any signed-in user | Menus, own orders, own obligations, own settings |
+| `Supervisor` | Also menus, reports and details of suppliers; menu changes only for suppliers they supervise |
+| `Admin` | Everything |
 
----
+The roles `Employee` and `Manager` are also created at startup, but they give no extra access.
 
-## How to run locally
+## Technology
 
-Prereqs:
-- .NET 11 SDK installed
-- Optionally __Visual Studio 2022__ (recommended for debugging WASM + API together)
+| Area | Used |
+|---|---|
+| Platform | .NET 11, C# |
+| Client | Blazor WebAssembly, Bootstrap, SweetAlert2 |
+| API | ASP.NET Core Minimal API, Swagger (Development only) |
+| Data | EF Core, Firebird |
+| Sign-in | ASP.NET Core Identity, JWT bearer tokens |
+| Menu parsing | Open XML SDK, Ollama, Groq, Gemini |
+| Other | Mapster, Serilog |
+| Tests | xUnit, Moq, bUnit, SQLite in-memory |
 
-Build and run (CLI)
-1. From the repository root:
-   - __dotnet clean__
-   - __dotnet build__ (build order: Services -> WebApi -> WebApp is recommended)
-2. Run API (or start via Visual Studio):
-   - __dotnet run --project WebApi/WebApi.csproj__
-3. Run the Blazor client:
-   - __dotnet run --project WebApp/WebApp.csproj__
-   - Or open `WebApp` in Visual Studio and press __Debug > Start Debugging__.
+## Solution structure
 
-If using Visual Studio, open the solution and set multiple startup projects (WebApi + WebApp) or run the server and client independently.
+| Project | Contents | References |
+|---|---|---|
+| `Shared` | DTOs, enums and `ApiRoutes`, used by both client and server | none |
+| `Domain` | Entities, `AppDbContext`, repository interfaces, Identity types | none |
+| `Services` | Repository implementations, Mapster mappings | `Domain`, `Shared` |
+| `MenuParser` | Text extraction from files and AI meal extraction | none |
+| `WebApi` | Endpoints, startup, background jobs, EF Core migrations | `Services`, `MenuParser`, `WebApp` |
+| `WebApp` | Blazor pages, components and HTTP data services | `Shared` |
+| `Tests/ChemEats.Tests` | Tests, in the same folder structure as the source | all of the above |
 
----
+```mermaid
+flowchart LR
+    Browser["WebApp<br/>Blazor WebAssembly"] -->|HTTP + JWT| Api["WebApi<br/>Minimal API"]
+    Api --> Services["Services<br/>repositories"]
+    Services --> Db[("Firebird")]
+    Api --> Parser["MenuParser"]
+    Parser --> Ollama
+    Parser -.->|fallback| Groq
+    Parser -.->|fallback| Gemini
+    Api -->|SMTP| Mail["Email"]
+```
 
-## Common developer tips
+## Getting started
 
-- Service worker (PWA) can cache stale assets during development and trigger SRI / .pdb integrity errors. To avoid issues:
-  - Unregister service worker in DevTools -> Application -> Service Workers or run:
-    ```js
-    navigator.serviceWorker.getRegistrations().then(r => r.forEach(reg => reg.unregister()));
-    ```
-  - In `wwwroot/index.html` gate service worker registration during development (only register in production).
-- If you see SRI errors for `.pdb` files:
-  - Make sure debug symbols are generated for Debug configuration (portable PDBs).
-  - Confirm `WebApp` project has Debug symbols enabled, or disable symbol generation for the published/hosted config.
-- When debugging HTTP flows, use the browser Network tab to inspect:
-  - POST `api/mealorders` (placing orders)
-  - GET `api/mealorders/me` and `api/mealorders/me/items` (view orders)
-  - DELETE endpoints for deletion flows
+### Requirements
 
----
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
+- A Firebird server and an empty database (production runs Firebird 5)
+- EF Core tools: `dotnet tool install --global dotnet-ef`
+- Optional: [Ollama](https://ollama.com) or a Groq or Gemini API key, for parsing menu files
 
-## API summary (important endpoints)
+### First run
 
-- POST `/api/mealorders`  
-  Place orders (body: `PlaceOrdersRequestDto`).
+Run the commands from the repository root.
 
-- GET `/api/mealorders/me`  
-  Get aggregated user orders (query: optional `supplierId`, `startDate`, `endDate`) → returns `UserOrderDto[]`.
+1. Store the required settings in user secrets:
 
-- GET `/api/mealorders/me/items`  
-  Get persisted user order items (one row per `MealOrder`) → returns `UserOrderItemDto[]`.
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<Firebird connection string>" --project WebApi
+   dotnet user-secrets set "Jwt:Issuer" "<issuer>" --project WebApi
+   dotnet user-secrets set "Jwt:Audience" "<audience>" --project WebApi
+   dotnet user-secrets set "Jwt:Secret" "<random text, at least 32 characters>" --project WebApi
+   ```
 
-- DELETE `/api/mealorders/{orderId}`  
-  Delete a single persisted `MealOrder` by id.
+2. Set the first administrator. This is needed only for an empty database, because employees are added by an administrator:
 
-- DELETE `/api/mealorders?mealId={mealId}&date={date}`  
-  Delete all persisted orders for the current user that match `mealId` + `date` (aggregate delete).
+   ```powershell
+   dotnet user-secrets set "BootstrapAdmin:Abbreviation" "<user name>" --project WebApi
+   dotnet user-secrets set "BootstrapAdmin:Password" "<temporary password>" --project WebApi
+   ```
 
-All endpoints require authorization.
+   The password needs at least 8 characters, including a lowercase letter and a digit, and at least 4 different characters. It must be changed at the first sign-in.
 
----
+3. Create the tables:
 
-## UI behaviour notes
+   ```powershell
+   dotnet ef database update --project WebApi --startup-project WebApi
+   ```
 
-- Order page (`/menus/order`) shows:
-  - Menus filtered by date
-  - Selection controls (qty, checkbox), plus/minus buttons
-  - Sticky order summary with two views:
-    - Pending selection summary (client-side)
-    - Persisted orders (today + future) — supports deletion per item
-- After placing orders the UI reloads persisted items (so the user sees the saved orders).
+4. Start the application:
 
----
+   ```powershell
+   dotnet run --project WebApi/WebApi.csproj
+   ```
 
-## Testing & development workflow
+Open <https://localhost:7039>. Swagger is at <https://localhost:7039/swagger>.
 
-- Rebuild projects in this order where needed:
-  1. __Services__ (mappings, repo implementation)
-  2. __WebApi__ (endpoints)
-  3. __WebApp__ (client)
-- Unit tests can be added next to Services or Domain using xUnit / NUnit (not included by default).
-- Mapster mappings live in `Services/Mappings` — add mapping registrations here when new DTOs or read-models are added.
+`WebApi` serves the client too, so it is the only project to start. `WebApp` started on its own has no API to call.
 
----
+## Configuration
 
-## Contribution and standards
+Settings are read from `WebApi/appsettings*.json`, user secrets and environment variables. In environment variables, replace `:` with `__`, for example `Jwt__Secret`.
 
-- Follow C# coding guidelines in the repository: use file-scoped namespaces, prefer immutable records for DTOs / read-models, keep mapping code in `Services/Mappings`.
-- Keep repository boundaries clean: Domain → Services (repositories) → WebApi → WebApp (client).
-- Use descriptive names, flow cancellation tokens through async calls, and prefer `Try*` patterns where appropriate.
+| Section | Purpose |
+|---|---|
+| `ConnectionStrings:DefaultConnection` | Firebird connection. **Secret** |
+| `Jwt` | `Issuer`, `Audience` and `Secret` are required. `ExpiryMinutes` defaults to 60 and `RememberMeDays` to 30. **Secret** |
+| `BootstrapAdmin` | First administrator: `Abbreviation`, `FullName`, `Email`, `Password`. **Secret** |
+| `EmailSettings` | SMTP server and sender, for the email reminders. **Secret** |
+| `Ollama`, `Groq`, `Gemini` | AI models for menu parsing. The `ApiKey` values are **secret** |
+| `OrderReminders` | `Enabled`, `CheckIntervalMinutes`, `LeadTimeMinutes`, `ApplicationUrl` |
+| `MenuAutoFinalize` | `Enabled`, `CheckIntervalMinutes` |
+| `Cors:AllowedOrigins` | Extra origins allowed to call the API. Empty by default |
+| `Serilog` | Logging to the console and to a file |
 
----
+Never commit secrets to `appsettings*.json`.
 
-## Troubleshooting
+The company portion is not in these files. It is set in the admin panel and stored in `WebApi/App_Data/company-settings.json`.
 
-- "Fetch event handler is recognized as no-op" — remove or fix the service worker fetch listener or avoid registering the worker in development.
-- SRI / .pdb integrity warnings — ensure PDB files are generated and served consistently or disable symbol emission for the published build.
-- If client can't deserialize DTOs, verify `Shared` project is referenced by both client and server and build order is correct.
+### Menu parsing
 
----
+Supported files are `.docx`, `.xlsx`, `.csv` and `.txt`. The text is sent to Ollama first. If Ollama fails or takes longer than a minute, Groq is tried, and then Gemini.
 
-## Visual architecture
+## Tests
 
-(See below — a compact mermaid diagram representing components and data flow.)
+```powershell
+dotnet test Tests/ChemEats.Tests/ChemEats.Tests.csproj
+```
 
----
+Run part of the tests with a filter:
+
+```powershell
+dotnet test Tests/ChemEats.Tests/ChemEats.Tests.csproj --filter "FullyQualifiedName~MealOrder"
+```
+
+The tests need no Firebird server. Scenarios for manual testing are in [TestCases.txt](TestCases.txt).
+
+## Database migrations
+
+Migrations are in `WebApi/Migrations`. The application does not apply them at startup.
+
+```powershell
+dotnet ef migrations add <Name> --project WebApi --startup-project WebApi
+dotnet ef database update --project WebApi --startup-project WebApi
+```
+
+Check new migrations against Firebird, because the tests run on SQLite. Never edit a migration that has already been applied.
+
+## API overview
+
+Routes are defined in [Shared/ApiRoutes.cs](Shared/ApiRoutes.cs) and used by both the server and the client. Swagger shows the full list with parameters.
+
+| Base route | Purpose | Access |
+|---|---|---|
+| `api/login` | Sign in and get a token | Public |
+| `api/employees` | Employees, roles, passwords | `Admin`; own password: signed in |
+| `api/menus` | Menus and file parsing | Reading: signed in; `active`: public; changes: `Admin` or the supplier's supervisor |
+| `api/admin/menus` | Finalize a menu | `Admin` or the supplier's supervisor |
+| `api/suppliers` | Suppliers | List: signed in; details and editing: `Admin`, `Supervisor`; adding and deleting: `Admin` |
+| `api/mealorders` | Own orders and payments | Signed in |
+| `api/admin/mealorders` | Payments and outstanding amounts | `Admin` |
+| `api/obligations` | Own other expenses | Signed in |
+| `api/admin/obligations` | Other expenses of employees | `Admin` |
+| `api/admin/obligation-types` | Expense types | `Admin` |
+| `api/admin/obligation-identifiers` | Employee identifiers, such as GSM numbers | `Admin` |
+| `api/settings` | Company portion | Signed in |
+| `api/notifications` | Own reminder settings | Signed in |
+| `api/reports` | Data for the menu report | `Admin`, `Supervisor` |
+
+A broken business rule returns HTTP 409 with a description of the problem.
+
+## Business rules
+
+- **One order is one portion.** Ordering three portions creates three orders.
+- **Prices are fixed when ordering.** A later price change does not affect existing orders.
+- **Menus close at a set time**, between 08:00 and 16:00. After that, or when a menu is finalized by hand, its pending orders are completed and can be paid.
+- **The company portion applies once per employee per day**, to the most expensive meal, when the orders are paid. It never applies to other expenses.
+- **Deleted orders, menus and expenses stay in the database** and are only marked as deleted.
+- **Reports are printed from the browser.** Use "Save as PDF" to get a file.
 
 ## Deployment
 
-Production runs on a Debian server (self-contained `linux-x64` build, systemd service `chemeats`, nginx in front). Access is VPN-only. See `.claude/docs/production.md`; deploys go through the Claude Code `/deploy` skill.
+Production runs on a Debian server, as a self-contained `linux-x64` build behind nginx, managed by the systemd service `chemeats`. The server is reached only over VPN.
 
----
+- [deploy/linux/README.md](deploy/linux/README.md): installation and the deploy script
+- [.claude/docs/production.md](.claude/docs/production.md): access, file layout, backups and releases
 
-## License
+Releases are made from `master` and tagged `vX.Y.Z`.
 
-Add your chosen license (e.g. `MIT`) in `LICENSE` file.
+## Troubleshooting
 
----
+**The browser shows an old version.** The service worker of the published application caches its files. Reload the page with Ctrl+F5. If that does not help, run this in the browser console and reload:
 
-If you want, I can:
-- Add a short CONTRIBUTING.md
-- Replace the browser `confirm` dialogs with SweetAlert2 UI in the Blazor pages
-- Autogenerate Postman / OpenAPI snippets for the endpoints
+```js
+navigator.serviceWorker.getRegistrations().then(r => r.forEach(reg => reg.unregister()));
+```
+
+**The build cannot copy a file because it is in use.** Visual Studio or a running copy of the application is holding it. Stop debugging or close Visual Studio, then build again.
+
+**"Jwt:Issuer not configured" or a similar message.** A required setting is missing. See [First run](#first-run).
+
+**Nobody can sign in on a new database.** Check that the migrations are applied and that `BootstrapAdmin` is set, then restart the application. The log shows whether the administrator was created.
+
+## Contributing
+
+- Work in a feature branch and open a pull request to `master`.
+- Every change in behavior comes with tests.
+- Follow the rules in [.claude/rules](.claude/rules): [coding standards](.claude/rules/coding-standards.md), [architecture](.claude/rules/architecture.md), [testing](.claude/rules/testing.md) and [security](.claude/rules/security.md).
