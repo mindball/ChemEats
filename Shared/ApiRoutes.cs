@@ -46,13 +46,11 @@ public static class ApiRoutes
 
         // Route templates (used by WebApi endpoint mapping)
         public const string ByIdRoute = "{orderId:guid}";
-        public const string MarkAsPaidRoute = "{orderId:guid}/pay";
         public const string MeByMenuRoute = "me/menu/{menuId:guid}";
 
         // URL builders (used by WebApp HTTP client)
         public static string ById(Guid orderId) => $"{Base}/{orderId}";
         public static string Delete(Guid orderId) => $"{Base}/{orderId}";
-        public static string MarkAsPaid(Guid orderId) => $"{Base}/{orderId}/pay";
         public static string MeByMenu(Guid menuId) => $"{Base}/{Me}/menu/{menuId}";
     }
 

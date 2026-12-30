@@ -42,9 +42,6 @@ public static class OrdersEndpoints
         group.MapGet(ApiRoutes.Orders.MePaymentsSummary, GetUserPaymentSummaryAsync)
             .RequireAuthorization()
             .AddEndpointFilter<AuthorizedRequestLoggingFilter>();
-        group.MapPatch(ApiRoutes.Orders.MarkAsPaidRoute, MarkOrderAsPaidAsync)
-            .RequireAuthorization()
-            .AddEndpointFilter<AuthorizedRequestLoggingFilter>();
         group.MapGet(ApiRoutes.Orders.MeByMenuRoute, GetUserOrdersByMenuAsync)
             .RequireAuthorization()
             .AddEndpointFilter<AuthorizedRequestLoggingFilter>();
@@ -491,55 +488,6 @@ public static class OrdersEndpoints
         {
             logger.LogError(ex,
                 "Error retrieving outstanding summary: {ErrorMessage}",
-                ex.Message);
-            throw;
-        }
-    }
-
-    private static async Task<IResult> MarkOrderAsPaidAsync(
-        Guid orderId,
-        IMealOrderRepository orderRepository,
-        UserManager<ApplicationUser> userManager,
-        HttpContext httpContext,
-        ILogger<Program> logger,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            ApplicationUser? user = await userManager.GetUserAsync(httpContext.User);
-            if (user == null)
-            {
-                logger.LogWarning("Mark as paid request for order {OrderId} rejected - unauthorized", orderId);
-                return Results.Unauthorized();
-            }
-
-            logger.LogInformation(
-                "User {UserName} ({UserId}) marking order {OrderId} as paid",
-                user.UserName,
-                user.Id,
-                orderId);
-
-            DateTime paidAt = DateTime.Now;
-            await orderRepository.MarkAsPaidAsync(
-                orderId,
-                user.Id,
-                paidAt,
-                user.Id,
-                cancellationToken);
-
-            logger.LogInformation(
-                "Order {OrderId} successfully marked as paid by user {UserId} at {PaidAt}",
-                orderId,
-                user.Id,
-                paidAt);
-
-            return Results.NoContent();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex,
-                "Error marking order {OrderId} as paid: {ErrorMessage}",
-                orderId,
                 ex.Message);
             throw;
         }

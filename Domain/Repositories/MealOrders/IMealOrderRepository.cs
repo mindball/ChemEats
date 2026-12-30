@@ -80,13 +80,6 @@ public interface IMealOrderRepository
         string? userId = null,
         CancellationToken cancellationToken = default);
 
-    Task MarkAsPaidAsync(
-        Guid orderId,
-        string userId,
-        DateTime paidOn,
-        string paidByUserId,
-        CancellationToken cancellationToken = default);
-
     Task<(int PaidCount, decimal TotalPaid)> MarkOrderAsPaidAsync(
         string userId,
         IReadOnlyList<Guid> orderIds,

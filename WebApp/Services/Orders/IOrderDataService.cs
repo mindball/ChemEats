@@ -20,7 +20,6 @@ public interface IOrderDataService
 
     Task<List<UserOrderPaymentItemDto>> GetMyUnpaidPaymentsAsync(Guid? supplierId = null);
     Task<UserOutstandingSummaryDto?> GetMyPaymentsSummaryAsync();
-    Task<bool> MarkOrderAsPaidAsync(Guid orderId);
 
     Task<List<UserOrderPaymentItemDto>> GetUnpaidOrdersByUserAsync(string userId, Guid? supplierId = null);
     Task<List<UserOrderPaymentItemDto>> GetOrdersByUserForPeriodAsync(string userId, DateTime? startDate = null, DateTime? endDate = null, Guid? supplierId = null);

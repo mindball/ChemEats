@@ -304,29 +304,6 @@ public class OrdersEndpointsTests
     }
 
     [Fact]
-    public async Task MarkOrderAsPaidAsync_WhenUserUnauthorized_ShouldReturnUnauthorized()
-    {
-        Mock<IMealOrderRepository> orderRepositoryMock = new();
-        Mock<UserManager<ApplicationUser>> userManagerMock = CreateUserManagerMock();
-        userManagerMock.Setup(manager => manager.GetUserAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>()))
-            .ReturnsAsync((ApplicationUser?)null);
-
-        object logger = CreateProgramLogger();
-        DefaultHttpContext httpContext = CreateHttpContext("user1");
-
-        IResult result = await InvokePrivateResultMethodAsync(
-            "MarkOrderAsPaidAsync",
-            Guid.NewGuid(),
-            orderRepositoryMock.Object,
-            userManagerMock.Object,
-            httpContext,
-            logger,
-            CancellationToken.None);
-
-        AssertHttpResultType(result, "UnauthorizedHttpResult");
-    }
-
-    [Fact]
     public async Task GetUserOrdersByMenuAsync_WhenUserUnauthorized_ShouldReturnUnauthorized()
     {
         Mock<IMealOrderRepository> orderRepositoryMock = new();

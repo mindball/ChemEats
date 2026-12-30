@@ -434,26 +434,6 @@ public class MealOrderRepository : IMealOrderRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task MarkAsPaidAsync(
-        Guid orderId,
-        string userId,
-        DateTime paidOn,
-        string paidByUserId,
-        CancellationToken cancellationToken = default)
-    {
-        MealOrder? order = await _dbContext.MealOrders
-            .FirstOrDefaultAsync(
-                x => x.Id == orderId && x.UserId == userId,
-                cancellationToken);
-
-        if (order is null)
-            throw new InvalidOperationException("Order not found.");
-
-        order.MarkAsPaid(paidOn, paidByUserId);
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
-    }
-
     public async Task<(int PaidCount, decimal TotalPaid)> MarkOrderAsPaidAsync(
         string userId,
         IReadOnlyList<Guid> orderIds,
