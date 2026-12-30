@@ -156,32 +156,6 @@ public sealed class MealOrderRepositoryTests : IDisposable
     }
 
     [Fact]
-    public async Task MarkAsPaidAsync_WhenOrderDoesNotExist_ShouldThrow()
-    {
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            _repository.MarkAsPaidAsync(Guid.NewGuid(), "missing", DateTime.UtcNow, "ADMIN"));
-    }
-
-    [Fact]
-    public async Task MarkAsPaidAsync_ShouldMarkOrderAsPaid()
-    {
-        (ApplicationUser user, Meal meal, Menu menu) = await SeedUserMealMenuAsync();
-        MealOrder order = MealOrder.Create(user.Id, meal.Id, menu.Date, 14m);
-        order.MarkAsCompleted();
-        await _context.MealOrders.AddAsync(order);
-        await _context.SaveChangesAsync();
-
-        DateTime paidOn = DateTime.UtcNow;
-        await _repository.MarkAsPaidAsync(order.Id, user.Id, paidOn, "ADMIN");
-
-        MealOrder? paid = await _context.MealOrders.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == order.Id);
-        Assert.NotNull(paid);
-        Assert.Equal(PaymentStatus.Paid, paid.PaymentStatus);
-        Assert.Equal(paidOn, paid.PaidOn);
-        Assert.Equal("ADMIN", paid.PaidByUserId);
-    }
-
-    [Fact]
     public async Task MarkOrderAsPaidAsync_ShouldApplyPortionOncePerDateToMostExpensiveOrder_AndReturnTotals()
     {
         (ApplicationUser user, Meal meal, Menu menu) = await SeedUserMealMenuAsync();

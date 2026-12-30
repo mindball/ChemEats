@@ -23,6 +23,19 @@ public class ApplicationBuilderExtensionsTests
         Assert.Equal([ApiRoutes.Employees.Login, $"{ApiRoutes.Menus.Base}/{ApiRoutes.Menus.Active}", "robots.txt"], anonymousRoutes);
     }
 
+    [Fact]
+    public void MapAppEndpoints_WhenMapped_ShouldExposePaymentRoutesOnlyToAdmins()
+    {
+        List<RouteEndpoint> paymentEndpoints = GetAppEndpoints()
+            .Where(endpoint => endpoint.RoutePattern.RawText!.Split('/')[^1] is "pay" or "order-pay" or "pay-all")
+            .ToList();
+
+        Assert.NotEmpty(paymentEndpoints);
+        Assert.All(paymentEndpoints, endpoint => Assert.Contains(
+            endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>(),
+            authorizeData => authorizeData.Policy == "AdminPolicy"));
+    }
+
     private static List<RouteEndpoint> GetAppEndpoints()
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();

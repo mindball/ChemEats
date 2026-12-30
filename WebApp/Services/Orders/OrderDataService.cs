@@ -90,12 +90,6 @@ public class OrderDataService : IOrderDataService
         return await _httpClient.GetFromJsonAsync<UserOutstandingSummaryDto>($"{ApiRoutes.Orders.Base}/{ApiRoutes.Orders.MePaymentsSummary}");
     }
 
-    public async Task<bool> MarkOrderAsPaidAsync(Guid orderId)
-    {
-        HttpResponseMessage response = await _httpClient.PatchAsync(ApiRoutes.Orders.MarkAsPaid(orderId), null);
-        return response.IsSuccessStatusCode;
-    }
-
     public async Task<List<UserOrderPaymentItemDto>> GetUnpaidOrdersByUserAsync(string userId, Guid? supplierId = null)
     {
         string url = ApiRoutes.AdminOrders.Unpaid(userId);
