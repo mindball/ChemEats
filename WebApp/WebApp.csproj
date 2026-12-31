@@ -37,4 +37,20 @@
 	  </Content>
 	</ItemGroup>
 
+	<!-- Takes the version shown in the UI from the latest git tag: "v1.0.14" on a release,
+	     "v1.0.14-3-gabc1234" for later commits, "-dirty" with uncommitted changes. -->
+	<Target Name="SetVersionFromGit" BeforeTargets="GetAssemblyVersion">
+		<Exec Command="git describe --tags --always --dirty" WorkingDirectory="$(MSBuildProjectDirectory)"
+		      ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low"
+		      IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+			<Output TaskParameter="ConsoleOutput" PropertyName="GitVersion" />
+			<Output TaskParameter="ExitCode" PropertyName="GitVersionExitCode" />
+		</Exec>
+		<PropertyGroup>
+			<InformationalVersion Condition="'$(GitVersionExitCode)' == '0'">$(GitVersion)</InformationalVersion>
+			<InformationalVersion Condition="'$(GitVersionExitCode)' != '0'">dev</InformationalVersion>
+			<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		</PropertyGroup>
+	</Target>
+
 </Project>

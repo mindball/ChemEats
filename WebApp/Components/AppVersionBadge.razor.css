@@ -1,0 +1,19 @@
+/* Never blocks clicks on what is under it, and stays below the mobile order bar. */
+.app-version {
+    position: fixed;
+    right: 0.6rem;
+    bottom: 0.4rem;
+    z-index: 900;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: #003d61;
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+}
+
+@media print {
+    .app-version {
+        display: none;
+    }
+}
