@@ -230,8 +230,7 @@ A broken business rule returns HTTP 409 with a description of the problem.
 
 Production runs on a Debian server, as a self-contained `linux-x64` build behind nginx, managed by the systemd service `chemeats`. The server is reached only over VPN.
 
-- [deploy/linux/README.md](deploy/linux/README.md): installation and the deploy script
-- [.claude/docs/production.md](.claude/docs/production.md): access, file layout, backups and releases
+See [deploy/linux/README.md](deploy/linux/README.md) for installation and the deploy script.
 
 Releases are made from `master` and tagged `vX.Y.Z`.
 
@@ -253,4 +252,6 @@ navigator.serviceWorker.getRegistrations().then(r => r.forEach(reg => reg.unregi
 
 - Work in a feature branch and open a pull request to `master`.
 - Every change in behavior comes with tests.
-- Follow the rules in [.claude/rules](.claude/rules): [coding standards](.claude/rules/coding-standards.md), [architecture](.claude/rules/architecture.md), [testing](.claude/rules/testing.md) and [security](.claude/rules/security.md).
+- Keep dependencies as listed in [Solution structure](#solution-structure). `WebApp` never references `Domain` or `Services`.
+- Put business rules in the `Domain` entities, not in the endpoints.
+- Never commit secrets, private keys or production settings.
