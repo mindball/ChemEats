@@ -232,7 +232,7 @@ Production runs on a Debian server, as a self-contained `linux-x64` build behind
 
 See [deploy/linux/README.md](deploy/linux/README.md) for installation and the deploy script.
 
-Releases are made from `master` and tagged `vX.Y.Z`.
+Releases are made from `master` and tagged `vX.Y.Z`. The version in the bottom right corner of the application is taken from the git tag during the build, so create the tag before building.
 
 ## Troubleshooting
 
